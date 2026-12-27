@@ -1,28 +1,28 @@
 # OpenAI terms: Ireland (EEA, Switzerland and UK customers)
 
-Every entry names its source. The entries marked read without a date are still to be re-checked against their source and dated (SKILL.md, TODO). Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source. All entries verified against their live pages 2026-11-12 via browser text extraction. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - Europe Terms of Use, version and scope — read 2026-11-04 — https://openai.com/policies/eu-terms-of-use/ — "Updated: January 16, 2026". "These Terms of Use apply if you reside in the European Economic Area (EEA), Switzerland, or UK."
-- Same terms, contracting party — read — same URL — "OpenAI Ireland Ltd, a company incorporated in the Republic of Ireland with its registered office at 1st Floor, The Liffey Trust Centre, 117-126 Sheriff Street Upper, Dublin 1, D01 YC43, Ireland and company number 737350, if you are resident in the EEA or Switzerland."
-- Same terms, governing law — read — same URL — "Governing law. The law of the jurisdiction where you are a resident will govern these Terms." For a user resident in Ireland, Irish law governs these consumer terms.
-- Same terms, courts — read — same URL — "Court. If we cannot resolve our dispute, you or we can go to your local courts."
-- Same terms, business use — read — same URL — "Governing law (business use). California law will govern these Terms except for its conflicts of laws principles. All claims arising out of or relating to these Terms will be brought exclusively in the federal or state courts of San Francisco, California."
+- Same terms, contracting party — read 2026-11-12 — same URL — "OpenAI Ireland Ltd, a company incorporated in the Republic of Ireland with its registered office at 1st Floor, The Liffey Trust Centre, 117-126 Sheriff Street Upper, Dublin 1, D01 YC43, Ireland and company number 737350, if you are resident in the EEA or Switzerland."
+- Same terms, governing law — read 2026-11-12 — same URL — "Governing law. The law of the jurisdiction where you are a resident will govern these Terms." For a user resident in Ireland, Irish law governs these consumer terms.
+- Same terms, courts — read 2026-11-12 — same URL — "Court. If we cannot resolve our dispute, you or we can go to your local courts."
+- Same terms, business use — read 2026-11-12 — same URL — "Governing law (business use). California law will govern these Terms except for its conflicts of laws principles. All claims arising out of or relating to these Terms will be brought exclusively in the federal or state courts of San Francisco, California."
 - OpenAI Services Agreement, contracting party — read 2026-11-04 — https://openai.com/policies/services-agreement/ — "(b) OpenAI Ireland Ltd. for Customers located in the EEA or Switzerland".
-- Same agreement, governing law — read — same URL — "“Governing Laws” means: (a) for Customers in the EEA, Switzerland, or UK, the Laws of Ireland".
-- Same agreement, venue — read — same URL — "“Venue” means: (a) for Customers in the EEA, Switzerland or UK, the courts of Dublin, Ireland".
+- Same agreement, governing law — read 2026-11-12 — same URL — "“Governing Laws” means: (a) for Customers in the EEA, Switzerland, or UK, the Laws of Ireland".
+- Same agreement, venue — read 2026-11-12 — same URL — "“Venue” means: (a) for Customers in the EEA, Switzerland or UK, the courts of Dublin, Ireland".
 - No separate EU Services Agreement exists at https://openai.com/policies/eu-services-agreement/, which returned HTTP 404 on 2026-11-04.
 - The Services Agreement clauses on ownership, use and responsibility are the same document as `../../us/vendor-terms/openai.md`.
 
 ## Clauses
 
 - Europe Terms of Use, definitions and responsibility — read 2026-11-04 — https://openai.com/policies/eu-terms-of-use/ — "Your content. You may provide input to the Services (“Input”), and receive output from the Services based on the Input (“Output”). Input and Output are collectively “Content”. You are responsible for Content, including ensuring that it does not violate any applicable law or these Terms. You represent and warrant that you have all rights, licences, and permissions needed to provide Input to our Services."
-- Same terms, ownership and assignment — read — same URL — "Ownership of content. As between you and OpenAI, and to the extent permitted by applicable law, you (a) retain your ownership rights in Input and (b) own the Output. We hereby assign to you all our right, title, and interest, if any, in and to Output."
-- Same terms, similarity — read — same URL — "Similarity of content. Due to the nature of our Services and artificial intelligence generally, Output may not be unique and other users may receive similar output from our Services. Our assignment above does not extend to other users’ output or any Third Party Output."
-- Same terms, prohibited conduct — read — same URL — under "What you cannot do": "Representing that Output was human-generated when it was not."
-- Same terms, use of content — read — same URL — "Our use of content. We can use your Content worldwide to provide, maintain, develop, and improve our Services, comply with applicable law, enforce our terms and policies and keep our Services safe."
-- Same terms, training opt-out — read — same URL — "Opt out. If you do not want us to use your Content to train our models, you have the option to opt out by updating your account settings."
-- Same terms, review before use — read — same URL — "You must evaluate Output for accuracy and appropriateness for your use case, including using human review as appropriate, before using or sharing Output from the Services."
-- Same terms, incorporated policies — read — same URL — the Service-specific terms that "form part of these Terms" include the Usage Policies, the Service Terms and the "Sharing & Publication Policy". The Sharing & Publication Policy and the Service Terms Codex clause are quoted in `../../us/vendor-terms/openai.md`.
+- Same terms, ownership and assignment — read 2026-11-12 — same URL — "Ownership of content. As between you and OpenAI, and to the extent permitted by applicable law, you (a) retain your ownership rights in Input and (b) own the Output. We hereby assign to you all our right, title, and interest, if any, in and to Output."
+- Same terms, similarity — read 2026-11-12 — same URL — "Similarity of content. Due to the nature of our Services and artificial intelligence generally, Output may not be unique and other users may receive similar output from our Services. Our assignment above does not extend to other users’ output or any Third Party Output."
+- Same terms, prohibited conduct — read 2026-11-12 — same URL — under "What you cannot do": "Representing that Output was human-generated when it was not."
+- Same terms, use of content — read 2026-11-12 — same URL — "Our use of content. We can use your Content worldwide to provide, maintain, develop, and improve our Services, comply with applicable law, enforce our terms and policies and keep our Services safe."
+- Same terms, training opt-out — read 2026-11-12 — same URL — "Opt out. If you do not want us to use your Content to train our models, you have the option to opt out by updating your account settings."
+- Same terms, review before use — read 2026-11-12 — same URL — "You must evaluate Output for accuracy and appropriateness for your use case, including using human review as appropriate, before using or sharing Output from the Services."
+- Same terms, incorporated policies — read 2026-11-12 — same URL — the Service-specific terms that "form part of these Terms" include the Usage Policies, the Service Terms and the "Sharing & Publication Policy". The Sharing & Publication Policy and the Service Terms Codex clause are quoted in `../../us/vendor-terms/openai.md`.
 
 ## TOS False Claims / Conflicts with Jurisdictional Laws Which Must Be Respected
 

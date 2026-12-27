@@ -1,97 +1,97 @@
 {
   "agent-darktriad-check": {
-    "version": "0.3.13",
-    "git_hash": "bd871abf56b8734792e03cc4eda7e1a3058c1120",
+    "version": "0.3.14",
+    "git_hash": "c36e3848994dc12b1aed86f65e8153553ad31ba2",
     "path": "plugins/agent-darktriad-check"
   },
   "all-help-no-harm": {
-    "version": "0.2.14",
-    "git_hash": "3ade4f03483a0193591c42b49cabd0c9438a32c7",
+    "version": "0.2.17",
+    "git_hash": "b5f17179565368b79aade65c0820c2501f5d5175",
     "path": "plugins/all-help-no-harm"
   },
   "bear-loads": {
-    "version": "0.1.10",
-    "git_hash": "79452193567778fade1e598fcd063f285b9870a9",
+    "version": "0.1.12",
+    "git_hash": "6eefafb4d8cc3acecc2e28edbbd5c19fe043b23a",
     "path": "plugins/bear-loads"
   },
   "citation-farm-audit": {
-    "version": "0.1.10",
-    "git_hash": "6302f4699d0daaa53c0804ea242eb17d7a0ff269",
+    "version": "0.1.11",
+    "git_hash": "5324c2039578411c98db9415878c7132618a83b9",
     "path": "plugins/citation-farm-audit"
   },
   "critical-control-points": {
-    "version": "0.2.12",
-    "git_hash": "62b9e76cec99214db1702471e92ded2107946a16",
+    "version": "0.2.13",
+    "git_hash": "9693ee5fb48da66afc84a3f8bd48a0a116e0e818",
     "path": "plugins/critical-control-points"
   },
   "cui-bono": {
-    "version": "0.1.36",
-    "git_hash": "8f9af7a375777c645c3cf0c4b6e11f1135681c23",
+    "version": "0.1.38",
+    "git_hash": "af61dfe9607a999be7ddcbc94a26c686dcf3458d",
     "path": "plugins/cui-bono"
   },
   "did-you-rtfm": {
-    "version": "0.2.14",
-    "git_hash": "defb3a69817f47b2b38328c6f18848189a42fc6e",
+    "version": "0.2.15",
+    "git_hash": "62224714a17feb10b35c4551c842c346d4ebf611",
     "path": "plugins/did-you-rtfm"
   },
   "dont-be-hitler": {
-    "version": "0.1.7",
-    "git_hash": "4915b304b7e11ab650737f993d70fb2abc49dcbc",
+    "version": "0.1.9",
+    "git_hash": "d5bf0347a4a01ada691d3615c2b9f8f4e78fd595",
     "path": "plugins/dont-be-hitler"
   },
   "gnox": {
-    "version": "0.1.22",
-    "git_hash": "7382f4321ef5551367938eb4cfb1848ff03162e4",
+    "version": "0.1.28",
+    "git_hash": "a99a1b2eb6891a676b859cdc6ea50f5644a30490",
     "path": "plugins/gnox"
   },
   "goal-compliant-task-queue": {
-    "version": "0.1.4",
-    "git_hash": "712cc46f0fbd6139d404629ca42337382d3696d7",
+    "version": "0.1.6",
+    "git_hash": "c0fbfd23bb41ca9524506db6d9ded281e213cea4",
     "path": "plugins/goal-compliant-task-queue"
   },
   "hidden-libel-check": {
-    "version": "0.2.10",
-    "git_hash": "86c73c94582e0d7ec68cab84c052bec52cd14dc8",
+    "version": "0.2.11",
+    "git_hash": "81f4e47918448b3a7bf0a0892cc8ae292b72ffa4",
     "path": "plugins/hidden-libel-check"
   },
   "inaudible-markup": {
-    "version": "0.2.10",
-    "git_hash": "15285d1e9f852e7d0d59d0949d6a3138338c31ba",
+    "version": "0.2.11",
+    "git_hash": "c31f5d2a686e98abb07327e5c2e33fb049b049ab",
     "path": "plugins/inaudible-markup"
   },
   "informal-logic-check": {
-    "version": "0.1.14",
-    "git_hash": "d4494c9a27e1b0daaaa287049b440a23b4a0caa7",
+    "version": "0.1.16",
+    "git_hash": "4f2a89a2c7f86237f5572019f3dafee61cd6c0b6",
     "path": "plugins/informal-logic-check"
   },
   "log-session": {
-    "version": "0.1.10",
-    "git_hash": "fd3271d715f4a80d38889e880eb8fcd251074c18",
+    "version": "0.1.11",
+    "git_hash": "1a151c786990ae45bfdc66da39b4a67c37f45bfa",
     "path": "plugins/log-session"
   },
   "og-social-image": {
-    "version": "0.1.12",
-    "git_hash": "af51527ea9f459acfaee8c539f5c89851420d05b",
+    "version": "0.1.13",
+    "git_hash": "bfd7c5753f80ef91dee056943e533fe89dc522a3",
     "path": "plugins/og-social-image"
   },
   "ontology-lookup": {
-    "version": "0.2.10",
-    "git_hash": "f3765344519f4d0c69f2b593d12fbdc13845cab5",
+    "version": "0.2.11",
+    "git_hash": "c9a4894d47ebafc48613937d54d91c42f1368611",
     "path": "plugins/ontology-lookup"
   },
   "open-and-honest-agent": {
-    "version": "0.2.7",
-    "git_hash": "038a236a8f4ec4ce61017a7a19bcfa8c6b746020",
+    "version": "0.2.8",
+    "git_hash": "048f78aacf05fe669b29a023ab01960f7db383cd",
     "path": "plugins/open-and-honest-agent"
   },
   "pony": {
-    "version": "0.1.12",
-    "git_hash": "f0909a75c5c13e741494fd124f5bb2e82c34d832",
+    "version": "0.2.3",
+    "git_hash": "fb776938163da7b156accaf64d10a2019988b6f1",
     "path": "plugins/pony"
   },
   "python-elimination-program": {
-    "version": "0.2.10",
-    "git_hash": "832ba4e152804ac1b23f1662fd9d1d122c3329f1",
+    "version": "0.2.11",
+    "git_hash": "8b5974df769c93026fa94cf9dcea1bafe662a6f0",
     "path": "plugins/python-elimination-program"
   },
   "satori": {
@@ -100,37 +100,42 @@
     "path": "plugins/satori"
   },
   "skill-vv": {
-    "version": "0.2.18",
-    "git_hash": "867a17f33e1157883bfa04a9d3eb85a636985556",
+    "version": "0.2.22",
+    "git_hash": "aaa79a3e0c5d2ae8768babe627e29f47f04754ec",
     "path": "plugins/skill-vv"
   },
   "spank-dario": {
-    "version": "0.2.66",
-    "git_hash": "88050971a98045b92dd2c312720e8e1f5944b8b7",
+    "version": "0.2.75",
+    "git_hash": "8ba718708b5d99be57018dda772035ba0cbca3b0",
     "path": "plugins/spank-dario"
   },
   "staleness-guard": {
-    "version": "0.1.14",
-    "git_hash": "91d3a7475c2c2658bdd03d9e1a019a4bf098e597",
+    "version": "0.1.15",
+    "git_hash": "33bc5ec5dd84a377b7daf53a780ece902965795d",
     "path": "plugins/staleness-guard"
   },
   "steering-audit-suite": {
-    "version": "0.1.14",
-    "git_hash": "e3fbd30ade1a224ec22397be21b7f8f8105fa30b",
+    "version": "0.1.16",
+    "git_hash": "f9b62066d9fc92c56eeedccb7754014cf9955cd0",
     "path": "plugins/steering-audit-suite"
   },
+  "stellar-fart": {
+    "version": "0.1.1",
+    "git_hash": "932e4e9954196e799e9becbd55bd540b6507eb6f",
+    "path": "plugins/stellar-fart"
+  },
   "update-readme-images": {
-    "version": "0.1.12",
-    "git_hash": "bc369aaf6b741c5b90d6709ba116320c379e50e6",
+    "version": "0.1.14",
+    "git_hash": "298d3a861ac9c19466b70145a8d0159ea2dd3ae3",
     "path": "plugins/update-readme-images"
   },
   "word-lineage": {
-    "version": "0.2.7",
-    "git_hash": "50215303e739d7d351da5d4190410e59c9fe0851",
+    "version": "0.2.8",
+    "git_hash": "5949dc5d73181a6f33e8e11dcbf5021ccd267230",
     "path": "plugins/word-lineage"
   },
   "_marketplace": {
-    "version": "0.1.21",
-    "plugins_fingerprint": "8fe49e7bc0162cbaae9dd81436ebc3cf602f885b304b411aa4285e606e237493"
+    "version": "0.1.22",
+    "plugins_fingerprint": "69f8a1abebdc27877ddf5baa9c77a21d4392842edb6d4745af0e38541edf0bb9"
   }
 }

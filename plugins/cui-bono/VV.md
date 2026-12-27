@@ -19,7 +19,7 @@ requirements:
     install: ships with Windows 10+, macOS and most Linux distributions
 complements:
   - plugin: informal-logic-check
-    when_installed: Executes full Phase 0-2 premise confirmation and fallacy auditing inside Step 3 deconstruction.
+    when_installed: Executes Phases 0-2 to expose and correct the assistant's analytical premises and inferences inside Step 3 deconstruction.
     when_absent: Marks informal-logic-check incomplete on the card if unavailable and completes all remaining steps.
   - plugin: staleness-guard
     when_installed: Checks every cited or uncited figure against current primary records for supersession.

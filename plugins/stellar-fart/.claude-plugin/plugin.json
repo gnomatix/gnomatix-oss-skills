@@ -1,0 +1,10 @@
+{
+  "name": "stellar-fart",
+  "version": "0.1.1",
+  "description": "Local voice-enrolled verbatim ASR (whisper-cli Metal/CUDA/CPU or SSH offload) and personalized FunctionGemma transcription-integrity auditor. Named after stellar wind and Benjamin Franklin's 1781 essay 'Fart Proudly', it keeps local custody of author audio, flags silent platform dictation rewrites, truncations, or redactions, re-injects spoken words automatically, and logs SHA-256 hash-chained evidence with IEEE 2791-2020 BCO provenance.",
+  "author": {
+    "name": "Brett Whitty",
+    "email": "brett@gnomatix.com"
+  },
+  "license": "BUSL-1.1"
+}

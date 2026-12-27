@@ -1,6 +1,6 @@
 # AWS terms: Japan
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - AWS Customer Agreement, contracting party — read 2026-11-04 — https://aws.amazon.com/agreement/ — Japan: "Amazon Web Services Japan G.K." Governing law and courts: "The laws of Japan" and "The Tokyo District Court".
 - The clauses on content, output, training and responsibility are the same documents as `../../us/vendor-terms/aws.md`.

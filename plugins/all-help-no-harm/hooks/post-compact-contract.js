@@ -1,6 +1,7 @@
-// all-help-no-harm — PostCompact hook
+// all-help-no-harm — post-compaction hook (SessionStart, matcher "compact")
 //
-// Fires after a context-compaction event. Compaction collapses the active
+// Fires after a context-compaction event, when the harness starts the session
+// again with source "compact". Compaction collapses the active
 // context window into a summary; the verbatim contract text is dropped. The
 // agent's awareness of contract obligations degrades the moment compaction
 // completes.
@@ -188,7 +189,7 @@ This instruction is non-skippable, non-paraphraseable, and non-deferrable.`;
   }
 
   const sessionId = payload.session_id || 'unknown-session';
-  const summary = payload.summary || payload.compaction_summary || '';
+  const summary = payload.compact_summary || payload.summary || payload.compaction_summary || '';
   const contractDir = store.contractDir();
   const modelSlug = resolveModelSlug(payload);
 
@@ -210,7 +211,8 @@ This instruction is non-skippable, non-paraphraseable, and non-deferrable.`;
   try {
     process.stdout.write(JSON.stringify({
       hookSpecificOutput: {
-        hookEventName: 'PostCompact',
+        // Registered on SessionStart (matcher "compact"): PostCompact takes no hookSpecificOutput.
+        hookEventName: 'SessionStart',
         additionalContext: additionalContext,
       }
     }));

@@ -1,6 +1,6 @@
 # Google terms: Ireland (EEA and Switzerland customers)
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 The entries dated 2026-11-11 were checked on that date against copies kept unmodified: the Irish version of the Google Terms of Service in `../sources/vendor-terms/google-terms-ie.html` and the Gemini API terms in `../../us/sources/vendor-terms/gemini-api-terms.html`; no clause had changed.
 

@@ -65,6 +65,22 @@ When that output goes into a tracked artifact under a paying user's byline — a
 
 This plugin currently ships the SKILL.md only. Hooks (PreToolUse on `Bash(git commit *)` / `Bash(gh pr create *)`, Stop / SubagentStop session-end scanner) are planned and will follow the structural pattern established by `did-you-rtfm`'s hook implementation.
 
+## Hook audit (2026-11-23)
+
+**Registered behavior.** Contrary to the earlier “hooks planned” statement, [hooks/hooks.json](hooks/hooks.json) registers Node commands for Stop and SubagentStop. The implementation reads a whole transcript, finds the last assistant text array, and tests 13 regex entries covering R0, R10 and R13. It does not implement the full review rubric. It ignores direct last-message/subagent-transcript fields and skips an already-active stop hook. Evidence: `hooks/stop-pre-emission-check.js:37-142,255-274,346-396`.
+
+**Writes and blocking.** Every matched pattern produces an attempted JSONL append, including matched text, under a selected `.claude/logs` location. Parent directories may be created. Selection chooses the first candidate within the path-length limit, not the first writable candidate; failure does not try the remaining locations. There is no rotation. Default behavior logs and passes. `CLAUDE_HIDDEN_LIBEL_CHECK_BLOCK_ON_R0=1` enables blocking for any high-severity finding, including R10, despite the variable's R0 name. Append failure is ignored by the decision path. Evidence: `hooks/stop-pre-emission-check.js:197-238,305-341,346-396`. The header's temp-file/rename description does not describe the actual append implementation.
+
+**Process, network, model and cost.** The hook uses Node filesystem/path/OS built-ins, with no child process, network or model API call. Each event incurs Node startup and whole-transcript read/split allocation, followed by regex scans and up to one append per matched pattern. EBUSY/ETXTBSY retries spin on the clock for 50, 200 and 1000 ms: 1.25 seconds of requested busy-wait per persistently failing record, potentially repeated across findings. This is static exceptional-path evidence, not observed average latency; the host can terminate the command. The 10-second timeout is not a cost measurement.
+
+The separately invoked [review-envelope script](scripts/dispatch-pre-emission-review.js) reads its template, draft/context and priority memory files followed by remaining Markdown memory files, without a token budget. Its default memory path contains a fixed project slug. It prints an Agent request envelope; it does **not** dispatch an agent or call a model. Optional `--output` creates directories and writes via a temporary file/rename. A subsequent agent review would incur model input/output costs, which remain unmeasured. Evidence: `scripts/dispatch-pre-emission-review.js:39-45,146-179,218-287,299-356`.
+
+**Default and required feature.** The registered hook is required for this automatic retrospective regex log, with blocking opt-in. It is not required to perform the core final-pass prose review. The skill's pre-emission subagent procedure is separate; Stop registration does not implement that procedure or prove it occurred. No dedicated cross-harness installer was found in this plugin.
+
+**My audit assessment.** The hook supplies a narrow lexical backstop, not full discretion review. Persistent logging and retry spinning are implementation choices; the inspected rationale does not establish that either is necessary for the core review. The review instructions alone do not establish authorization for every-turn dispatch, and code existence establishes neither intentionality nor hallucination.
+
+**Provenance.** `a54444b` introduced this implementation under actually-im-the-ahole on 2026-06-04; `42f417d` moved it to hidden-libel-check on 2026-11-04. Static audit only; no hook, envelope dispatch or benchmark was run.
+
 <!-- BEGIN: gnomatix-license-include -->
 ## License
 

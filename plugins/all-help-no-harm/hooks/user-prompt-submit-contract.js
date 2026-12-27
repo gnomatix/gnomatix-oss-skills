@@ -11,7 +11,7 @@
 // the contract is in force; the verbatim text (which controls) is at
 // hooks/contract-text.js. The per-turn behavioral reminder lives in the
 // 悟り plugin. Full-text re-injection at context boundaries remains with
-// the SessionStart and PostCompact hooks.
+// the SessionStart hooks (start, and source "compact" after a compaction).
 //
 // The prior implementation gated on per-session, model-slug-keyed log
 // files and demanded an AskUserQuestion affirmation when none was found.

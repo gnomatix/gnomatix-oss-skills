@@ -1,5 +1,5 @@
 // gnox — automated V&V suite for router command generation, synced pure-Node lib
-// helpers, and the SessionStart / PostCompact GNOMATIX Namespacing & Topology hook.
+// helpers, and the SessionStart GNOMATIX Namespacing & Topology hook.
 //
 //   node plugins/gnox/test/run.js
 
@@ -28,8 +28,12 @@ function check(ok, what) {
 {
   const hooksCfg = JSON.parse(fs.readFileSync(HOOKS_JSON, 'utf8'));
   check(
-    Boolean(hooksCfg.hooks && hooksCfg.hooks.SessionStart && hooksCfg.hooks.PostCompact),
-    'hooks/hooks.json registers both SessionStart and PostCompact'
+    Boolean(hooksCfg.hooks && hooksCfg.hooks.SessionStart && !hooksCfg.hooks.PostCompact),
+    'hooks/hooks.json registers SessionStart and no PostCompact (PostCompact takes no hookSpecificOutput)'
+  );
+  check(
+    hooksCfg.hooks.SessionStart.some((entry) => !entry.matcher || /(^|\|)compact(\||$)/.test(entry.matcher)),
+    'hooks/hooks.json has a SessionStart entry that fires on source "compact"'
   );
   const filesToCheck = [
     HOOK_SCRIPT,
@@ -109,7 +113,7 @@ function check(ok, what) {
   }
 }
 
-// 3. Check PostCompact hook execution in an isolated standalone end-user workspace (zero sibling plugins, empty PATH)
+// 3. Check post-compaction (SessionStart, source "compact") hook execution in an isolated standalone end-user workspace (zero sibling plugins, empty PATH)
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gnox-hook-test-'));
   try {
@@ -132,7 +136,7 @@ function check(ok, what) {
       process.execPath,
       [HOOK_SCRIPT],
       {
-        input: JSON.stringify({ hook_event_name: 'PostCompact', cwd: tmp }),
+        input: JSON.stringify({ hook_event_name: 'SessionStart', source: 'compact', cwd: tmp }),
         encoding: 'utf8',
         env: isolatedEnv,
         shell: false,
@@ -143,17 +147,17 @@ function check(ok, what) {
     const ctx = out.additionalContext || '';
     check(
       r.status === 0 &&
-        out.hookEventName === 'PostCompact' &&
+        out.hookEventName === 'SessionStart' &&
         ctx.includes('workspace_root = "orbit-lab"') &&
         ctx.includes('none (each installed plugin runs its Tier 0 standalone path cleanly)') &&
         ctx.includes('none detected on PATH/mise shims (Tier 0 standalone fallbacks active)'),
-      'PostCompact isolated standalone workspace runs cleanly at Tier 0 without sibling plugins or optional tools'
+      'Post-compaction SessionStart in an isolated standalone workspace runs cleanly at Tier 0 without sibling plugins or optional tools'
     );
     check(
       ctx.includes('Mandatory Use of Every Installed GNOX Plugin') &&
         ctx.includes('⊨({悟}∪{信}∪{義})') &&
         ctx.includes('even a 1% chance'),
-      'PostCompact isolated standalone workspace still injects the mandatory-use rule and its satori enclosures'
+      'Post-compaction SessionStart in an isolated standalone workspace still injects the mandatory-use rule and its satori enclosures'
     );
   } finally {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* ignore */ }
@@ -227,6 +231,72 @@ if (fs.existsSync(SYNC_LIB_SCRIPT)) {
     windowsHide: true,
   });
   check(r.status === 0, `build-commands.js --check passes (${(r.stdout || '').trim()})`);
+}
+
+// 8. The hook's --format output for agents other than Claude Code, and their registration.
+{
+  const REGISTER = path.join(PLUGIN_DIR, 'scripts', 'register-hooks.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gnox-reg-'));
+  const fakeHome = path.join(tmp, 'home');
+  const proj = path.join(tmp, 'proj');
+  fs.mkdirSync(fakeHome, { recursive: true });
+  fs.mkdirSync(proj, { recursive: true });
+  const env = Object.assign({}, process.env, { GNOX_HOME: fakeHome, GNOX_DISCOVERY_HOME: fakeHome, GNOX_DISCOVERY_NO_USER: '1' });
+  const hook = fmt => spawnSync(process.execPath, [HOOK_SCRIPT, ...(fmt ? ['--format', fmt] : [])], {
+    cwd: proj, env, input: JSON.stringify({ cwd: proj }), encoding: 'utf8', shell: false, windowsHide: true,
+  });
+  const RULE = 'Mandatory Use of Every Installed GNOX Plugin';
+
+  let r = hook(null);
+  let out = {};
+  try { out = JSON.parse(r.stdout); } catch { /* checked below */ }
+  check(Boolean(out.hookSpecificOutput && out.hookSpecificOutput.additionalContext.includes(RULE)), 'default format is the Claude Code JSON and carries the mandatory-use rule');
+
+  for (const fmt of ['codex', 'gemini']) {
+    r = hook(fmt); out = {};
+    try { out = JSON.parse(r.stdout); } catch { /* checked below */ }
+    check(Boolean(out.hookSpecificOutput && out.hookSpecificOutput.hookEventName === 'SessionStart' && out.hookSpecificOutput.additionalContext.includes(RULE)), '--format ' + fmt + ' emits hookSpecificOutput.additionalContext with the rule');
+  }
+  r = hook('antigravity'); out = {};
+  try { out = JSON.parse(r.stdout); } catch { /* checked below */ }
+  check(Boolean(out.injectSteps && out.injectSteps[0].systemMessage.systemMessage.includes(RULE)), '--format antigravity emits injectSteps[].systemMessage with the rule');
+  r = hook('kiro');
+  check(r.stdout.includes(RULE) && !r.stdout.trim().startsWith('{'), '--format kiro emits the text itself, with the rule');
+
+  const reg = (pl, extra) => spawnSync(process.execPath, [REGISTER, '--platform', pl, ...(extra || [])], { cwd: proj, env, encoding: 'utf8', shell: false, windowsHide: true });
+  fs.mkdirSync(path.join(fakeHome, '.codex'), { recursive: true });
+  fs.writeFileSync(path.join(fakeHome, '.codex', 'hooks.json'), JSON.stringify({ hooks: { PreCompact: [{ hooks: [{ type: 'command', command: 'other' }] }] } }));
+  r = reg('codex');
+  check(r.status === 0 && !JSON.parse(fs.readFileSync(path.join(fakeHome, '.codex', 'hooks.json'), 'utf8')).hooks.SessionStart, 'register-hooks without --write prints and changes nothing');
+  r = reg('codex', ['--write']);
+  let cx = {};
+  try { cx = JSON.parse(fs.readFileSync(path.join(fakeHome, '.codex', 'hooks.json'), 'utf8')); } catch { /* checked below */ }
+  check(Boolean(r.status === 0 && cx.hooks && cx.hooks.PreCompact && cx.hooks.SessionStart && cx.hooks.SessionStart[0].hooks[0].command.includes('session-namespace.js') && cx.hooks.SessionStart[0].hooks[0].command.includes('--format codex') && fs.existsSync(path.join(fakeHome, '.codex', 'hooks.json.bak'))), 'codex registration keeps existing hooks, adds SessionStart and saves a .bak');
+  r = reg('codex', ['--write']);
+  check(r.stdout.includes('already registered') && JSON.parse(fs.readFileSync(path.join(fakeHome, '.codex', 'hooks.json'), 'utf8')).hooks.SessionStart.length === 1, 'codex registration is idempotent');
+  reg('gemini-cli', ['--write']); reg('antigravity', ['--write']); reg('kiro', ['--write']);
+  let gm = {}, ag = {}, kr = {};
+  try {
+    gm = JSON.parse(fs.readFileSync(path.join(fakeHome, '.gemini', 'settings.json'), 'utf8'));
+    ag = JSON.parse(fs.readFileSync(path.join(fakeHome, '.gemini', 'config', 'hooks.json'), 'utf8'));
+    kr = JSON.parse(fs.readFileSync(path.join(fakeHome, '.kiro', 'hooks', 'gnox-session-namespace.json'), 'utf8'));
+  } catch { /* checked below */ }
+  check(Boolean(
+    gm.hooks && gm.hooks.SessionStart[0].hooks[0].command.includes('--format gemini') && gm.hooks.SessionStart[0].hooks[0].timeout === 10000 &&
+    ag['gnox-session-namespace'] && ag['gnox-session-namespace'].SessionStart[0].command.includes('--format antigravity') && !ag['gnox-session-namespace'].SessionStart[0].command.includes('"') &&
+    kr.hooks && kr.hooks[0].trigger === 'SessionStart' && kr.hooks[0].action.command.includes('--format kiro')),
+    'gemini-cli, antigravity and kiro registrations use their own schemas');
+  const ws = path.join(tmp, 'ws');
+  reg('kiro', ['--workspace', ws, '--write']);
+  check(fs.existsSync(path.join(ws, '.kiro', 'hooks', 'gnox-session-namespace.json')), 'kiro --workspace writes the workspace hook file');
+  r = reg('nope');
+  check(r.status === 2, 'an unknown platform exits 2 with usage');
+  // The registered command, run as written, emits the rule.
+  const cmdLine = cx.hooks && cx.hooks.SessionStart ? cx.hooks.SessionStart[0].hooks[0].command : '';
+  const m = /^node "([^"]+)" --format (\w+)$/.exec(cmdLine);
+  r = m ? spawnSync(process.execPath, [m[1], '--format', m[2]], { cwd: proj, env, input: '{}', encoding: 'utf8', shell: false, windowsHide: true }) : { stdout: '' };
+  check(Boolean(m) && r.stdout.includes(RULE), 'the registered codex command runs and emits the rule');
+  try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* best effort */ }
 }
 
 console.log(failures === 0 ? 'all passed' : `${failures} failed`);

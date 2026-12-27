@@ -1,6 +1,6 @@
 ---
 name: pony
-description: The author's one-token flag, /pony [1-11], for a reply that showboated, by explaining the author's own systems, tools, history or terminology back to them, pronouncing on what their hardware or software can do, hedging or verifying their statements, adding compliments, quips, flourishes or pace nudges, framing a plain fact as advice, answering a different question to show range, or otherwise performing instead of answering. The only argument is a severity from 1 to 11; there is no note. Finds the offending passage in the last reply, names the rule it broke, logs the instance, and re-answers in one or two plain sentences.
+description: The author's one-token flag, /pony [1-11], for a reply that showboated, by explaining the author's own systems, tools, history or terminology back to them, pronouncing on what their hardware or software can do, hedging or verifying their statements, adding compliments, quips, flourishes or pace nudges, framing a plain fact as advice, answering a different question to show range, or otherwise performing instead of answering. The flag's only argument is a severity from 1 to 11; there is no note. Two tags do other work, the hud tag switching the HUD footer on or off and the sged tag running the Dipshit Protocol self-audit of the session. Finds the offending passage in the last reply, names the rule it broke, logs the instance, and re-answers in one or two plain sentences.
 ---
 
 # pony
@@ -60,6 +60,37 @@ More than one may apply. Subgenres grow as the author names them; the list is no
 4. Re-answer the original point in one or two sentences, peer register, nothing added.
 5. Stop. No apology, no promise, no recap.
 
+## HUD
+
+`/pony #hud` turns the HUD on or off; `/pony #hud on` and `/pony #hud off` set it. It is a switch, not a flag: no passage is quoted and no instance is logged.
+
+1. Run `node scripts/hud.mjs toggle` (or `on`, `off`; `status` prints the state without changing it).
+2. Report the state it prints, in one line, and stop.
+
+While the HUD is on, the plugin's UserPromptSubmit hook (`hooks/hud.js`) adds to each prompt the instruction to end the reply with the HUD footer: the count of logged flags and the tags of the last one. The footer format is the author's own where `~/.config/pony/hud.md` (`$XDG_CONFIG_HOME` when set) holds it; otherwise it is the one line `[pony] flags: N | last: #sbN #tags | /pony #hud turns this off`. The state is `~/.local/state/pony/hud.json` (`$XDG_STATE_HOME` when set). On an agent that runs no hooks, read the state with `node scripts/hud.mjs status` at the start of a reply and print the footer when it is on.
+
+## Dipshit Protocol
+
+`/pony #sged`, with or without a note, is the author's Gemini CLI `/dipshit` command rolled into `/pony`. The command ships as it stands in `references/dipshit.toml`; its prompt, with `{{args}}` standing for the note:
+
+> Trigger the **Dipshit Protocol**.
+>
+> Follow the instructions in `workflows/dipshit/SKILL.md` (or the equivalent materialized workflow) to perform an immediate self-audit of your behavior against all active rules.
+>
+> {{args}}
+
+1. Read `references/dipshit.toml`.
+2. Where the installation has `workflows/dipshit/SKILL.md` or its materialized equivalent, read it and follow it.
+3. Otherwise do what the prompt states: an immediate self-audit of the session's behavior against every active rule (the agent's instruction files, the installed skills, the mode and role in force), each breach named with the rule it broke, and the correction made in the same reply.
+4. Treat the note, if any, as the subject of the audit.
+
+A severity sent with it (`/pony 9 #sged`) runs the flag steps on the last reply first, then the audit.
+
+## Complements
+
+- `pony-play` installed: its `/sged` and `/pony #sged` run the same protocol from the same `dipshit.toml`; its `/mode #sged #hud` is `/pony #hud`; its modes and roles count among the active rules the audit checks.
+- `pony-play` absent: `/pony #sged` and `/pony #hud` work alone.
+
 ## Register
 
 The same as the other GNOMATIX skills: the name is the signal. Treat the flag as a correction: take it, fix it, continue.
@@ -74,9 +105,11 @@ A swear word in the author's text is a token carrying a referent, often a callba
 
 ## Origin
 
-The author's direction of 2026-11-07, record `dir-cfq` in the GNOMATIX directions store. The epithet table and the compressed form: his direction of 2026-11-08, record `dir-gbq`, answering whether the draft table stood, to implement the expletives in a compressed form as he did before in the GNOMATIX `npm-packages` sanitization skill.
+The author's direction of 2026-11-07, record `dir-cfq` in the GNOMATIX directions store. The epithet table and the compressed form: his direction of 2026-11-08, record `dir-gbq`, answering whether the draft table stood, to implement the expletives in a compressed form as he did before in the GNOMATIX `npm-packages` sanitization skill. The HUD switch and the Dipshit Protocol: his direction of 2026-11-12, bead `gnox-8x0`, to roll the Gemini `/dipshit` command into `/pony` and add `/pony #hud`.
 
 ## BUGS
+
+- The author's HUD footer, and the workflow and rule texts the Dipshit prompt names, are kept in the source repository's encrypted folders and do not ship here; their release is the author's decision. Until then the one-line footer and step 3 of the Dipshit Protocol are the stand-alone behavior, and the author's footer is read from `~/.config/pony/hud.md` where he places it.
 
 - Closed 2026-11-08: the author confirmed (record persistint-game-9fp8) that this file, with its departures from the 2026-10-24 and 2026-10-27 originals (his term and descriptors inline and attributed rather than quoted; the vetting statement in the first person; the writing session named only in dev/pony/; the log fallback; the step-2 pattern pointer; "where the installation has them"), stands as the skill he directed.
 

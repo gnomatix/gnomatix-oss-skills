@@ -47,7 +47,7 @@ Installs and runs standalone (`/citation-farm-audit` and `/citation-farm-audit:s
 
 ## What's inside
 
-- `commands/citation-farm-audit.md`: standalone 7-step network-card and person-record audit command, delegating seamlessly to `cui-bono:citation-farm-audit` when `cui-bono` is installed.
+- `commands/citation-farm-audit.md`: standalone 6-step network-card and person-record audit command, delegating seamlessly to `cui-bono:citation-farm-audit` when `cui-bono` is installed.
 - `commands/source-provenance.md`: standalone 6-check provenance-card command, delegating seamlessly to `cui-bono:source-provenance` when `cui-bono` is installed.
 - `scripts/openalex-profile.mjs`: one author's citation profile from OpenAlex in one run: top works, co-authors, top citers marked as co-authors or not, self-citations, citing fields, funders. Node 18 or later, no dependencies: `node scripts/openalex-profile.mjs <OpenAlex author id>`.
 - `VV.md`: standalone requirements, `cui-bono` / `gnox` complementary topology declarations, GNOMATIX release-lifecycle frontmatter, and V&V records.
@@ -63,7 +63,21 @@ Node 18 or later (built-in `fetch`) for the profile script; curl for the example
 /plugin install citation-farm-audit@gnomatix-oss-skills
 ```
 
-For the full six-skill *cui bono* suite (`cui-bono`, `logic-decomposer`, `logic-toolbox`, `citation-farm-audit`, `source-provenance`, and `missile-command`), install `cui-bono@gnomatix-oss-skills`; both plugins coexist cleanly. For other agents, sync via `mise skills sync --prune` or install from [`plugins/cui-bono/skills/`](../cui-bono/skills/) per the root `README.md`.
+For the full six-skill *cui bono* suite (`cui-bono`, `logic-decomposer`, `logic-toolbox`, `citation-farm-audit`, `source-provenance`, and `missile-command`), install `cui-bono@gnomatix-oss-skills`; the standalone commands and the suite currently coexist, with the duplication described below. For other agents, sync via `mise skills sync --prune` or install from [`plugins/cui-bono/skills/`](../cui-bono/skills/) per the root `README.md`.
+
+## Duplication audit (2026-11-23)
+
+The suite already provides `cui-bono:citation-farm-audit` and `cui-bono:source-provenance` as skills. This standalone plugin adds two separately maintained command procedures and an identical copy of the OpenAlex script. Commit `1422622` moved the original skills into `cui-bono`; commit `513065c` later restored this separate plugin with command files. The restoration commit establishes that the change happened, not authorization or necessity for the duplicate.
+
+The generated `/gnox:citation-farm-audit` route currently lists only `source-provenance`: [`build-commands.js`](../gnox/scripts/build-commands.js) removes a same-name command while this plugin has no same-name skill to route to. The direct command file still exists. This routing defect and the duplicate implementation remain open audit findings. No plugin or command was removed by this documentation audit.
+
+## Hook audit (2026-11-23)
+
+This plugin registers **no automatic lifecycle or tool hooks**: its [plugin manifest](.claude-plugin/plugin.json) contains no hook registration, and it ships no `hooks/hooks.json` or hook installer. Installing it adds no hook subprocess, recurring hook file write, hook network request, or hook model call. Skill execution and explicitly invoked commands can still consume model tokens, use tools, and write their requested outputs; those costs are separate from automatic hooks.
+
+**Required or optional:** no hook is required to load or invoke this plugin's skills or commands. Any lifecycle hook supplied by a separately installed plugin belongs to that plugin and must be accounted for there.
+
+**My audit assessment:** no automatic hook implementation needs justification in this plugin. This finding establishes the absence of registered hooks; it does not measure the cost or validate the behavior of the skill itself.
 
 <!-- BEGIN: gnomatix-license-include -->
 ## License

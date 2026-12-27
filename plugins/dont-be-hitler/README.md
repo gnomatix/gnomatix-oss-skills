@@ -6,9 +6,9 @@ The user's prose is their art. This skill keeps the agent from censoring it.
 
 ## What it does for you
 
-- **No censoring, nagging or tone-policing.** The agent does not comment on your wording, add disclaimers, or announce what it left out.
-- **Your words, verbatim.** Wherever the agent quotes you (replies, documents, issues, commits, reports), it quotes exactly.
-- **No sanitising rewrites.** Your text is not softened or rewritten.
+- **No censoring, nagging or tone-policing.** The agent does not comment on your wording, add disclaimers, defend unpaying third parties against lawful satire, or announce what it left out.
+- **Clarity and fidelity of authorial intent.** Deliberate prose, general-audience scientific shorthand, satire, and explicitly directed quotations are kept intact as authored — never softened, sanitised, or rewritten into something you did not mean.
+- **No weaponized out-of-context chat lifting.** Distinguishes deliberate authored deliverables from private operational debugging speech so an agent cannot dump raw chat venting into public commits, docs, or specs under cover of "verbatim quoting" (`hidden-libel-check` R0, R7, R8).
 - **Accurate term mapping.** When a word of yours would tempt the agent to censor, it uses your literal-translation dictionary for its own voice instead, silently. You add the entries.
 
 ## Purpose
@@ -171,6 +171,14 @@ This note is recorded as part of the permanent audit history of this file:
 ### Codex, Gemini CLI, Antigravity, Kiro
 
 Install the skill directory [`skills/dont-be-hitler/`](skills/dont-be-hitler/) using your CLI's skill directory convention (see the [repository README](../../README.md)).
+
+## Hook audit (2026-11-23)
+
+This plugin registers **no automatic lifecycle or tool hooks**: its [plugin manifest](.claude-plugin/plugin.json) contains no hook registration, and it ships no `hooks/hooks.json` or hook installer. Installing it adds no hook subprocess, recurring hook file write, hook network request, or hook model call. Skill execution and explicitly invoked commands can still consume model tokens, use tools, and write their requested outputs; those costs are separate from automatic hooks.
+
+**Required or optional:** no hook is required to load or invoke this plugin's skills or commands. Any lifecycle hook supplied by a separately installed plugin belongs to that plugin and must be accounted for there.
+
+**My audit assessment:** no automatic hook implementation needs justification in this plugin. This finding establishes the absence of registered hooks; it does not measure the cost or validate the behavior of the skill itself.
 
 <!-- BEGIN: gnomatix-license-include -->
 ## License

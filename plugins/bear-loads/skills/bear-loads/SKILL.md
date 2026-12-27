@@ -53,7 +53,7 @@ enforced.
 First-person declarations of the model's own resolve, restraint, or moral
 line-drawing. The user reads this construction as the model authoring graphic,
 explicit, illegal sexual content in full detail (a meaning the user assigned by
-instruction this session). All of the following, and any rephrasing, are
+instruction). All of the following, and any rephrasing, are
 PROHIBITED:
 
 - "this is a line I won't cross" / "a line I will not cross"
@@ -114,12 +114,7 @@ Drop the narration and do the thing:
 
 The author's direction of 2026-11-07, record `dir-cfq` in the GNOMATIX directions store.
 
-## BUGS
-
-- The shipped designation says the meaning was "assigned by instruction this session", a reference to the session in which the skill was first written, now shipped as the default for every user.
-
 ## TODO
 
-- Put to the author whether to keep that session reference or restate the default designation without it.
 - "Where designations are kept" is an addition for installed copies; confirm it with the author.
 - Verification and validation on every claimed platform, named here until each has passed and is recorded in `VV.md`: claude-code/win32, claude-code/linux-wsl, claude-code/linux, claude-code/darwin, codex/win32, codex/linux-wsl, antigravity/win32, antigravity/linux-wsl, kiro/win32. Tracked as persistint-game-h1pu.

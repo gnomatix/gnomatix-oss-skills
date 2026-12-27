@@ -304,27 +304,43 @@ test('a mise-installable requirement of an installed plugin is installed without
   assert.doesNotMatch(untrusted, /without asking/, 'an untrusted VV.md never gets install-without-asking');
 });
 
+function marketplaceManifests(root) {
+  const parent = path.dirname(root);
+  const cached = path.basename(parent) === 'skill-vv';
+  const market = cached ? path.dirname(parent) : parent;
+  const dirs = dir => fs.readdirSync(dir, { withFileTypes: true })
+    .filter(d => d.isDirectory() && !d.name.startsWith('.')).map(d => d.name);
+  const files = [];
+  for (const name of dirs(market)) {
+    const plugin = path.join(market, name);
+    for (const version of cached ? dirs(plugin) : ['']) {
+      const file = path.join(plugin, version, 'VV.md');
+      if (fs.existsSync(file)) files.push({ name, file });
+    }
+  }
+  return { cached, files };
+}
+
 test('all shipped VV.md files across the marketplace parse and validate', () => {
   const vv = require('../lib/vv');
-  const pluginsDir = path.join(ROOT, '..');
-  let entries = [];
-  try {
-    entries = fs.readdirSync(pluginsDir).filter((d) => fs.existsSync(path.join(pluginsDir, d, 'VV.md')));
-  } catch {
-    entries = [];
-  }
-  if (!entries.length) {
-    // Installed cache fallback
-    const r = vv.loadVv(path.join(ROOT, 'VV.md'));
-    assert.ok(r && r.data.name === 'skill-vv');
-    return;
-  }
-  assert.ok(entries.length >= 10, `expected at least 10 shipped VV.md files, found ${entries.length}`);
-  for (const dirName of entries) {
-    const file = path.join(pluginsDir, dirName, 'VV.md');
+  const { cached, files } = marketplaceManifests(ROOT);
+  if (cached) assert.ok(files.some(f => f.file === path.join(ROOT, 'VV.md')), 'missing installed skill-vv manifest');
+  else assert.ok(files.length >= 10, `expected at least 10 shipped VV.md files, found ${files.length}`);
+  for (const { name, file } of files) {
     const parsed = vv.loadVv(file);
-    assert.ok(parsed && parsed.data.name === dirName, `VV.md name mismatch in ${file}`);
+    assert.ok(parsed && parsed.data.name === name, `VV.md name mismatch in ${file}`);
   }
+});
+
+test('installed marketplace scan checks sibling plugins and each cached version', (t) => {
+  const { home } = tmpHome();
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const root = path.join(home, 'skill-vv', '1.0.0');
+  writeSkill(root, PROBE.replace('vv-probe', 'skill-vv'));
+  for (const v of ['1.0.0', '2.0.0']) writeSkill(path.join(home, 'vv-probe', v), PROBE);
+  const { cached, files } = marketplaceManifests(root);
+  assert.strictEqual(cached, true);
+  assert.deepStrictEqual(files.map(f => f.name).sort(), ['skill-vv', 'vv-probe', 'vv-probe']);
 });
 
 test('complements and optional-tool unlocks resolve standalone vs dovetailed modes accurately', () => {
@@ -373,4 +389,95 @@ results: []
   const badChk = run(['check', '--model', 'm', '--agent', 'claude-code', '--root', rootDir], env);
   assert.strictEqual(badChk.status, 0);
   assert.match(badChk.stdout, /complements entries require a plugin name/);
+});
+
+test('Codex ignores disabled plugin copies before reading or comparing their manifests', () => {
+  const { home, env } = tmpHome();
+  const dir = path.join(home, '.codex');
+  const cached = (market, plugin) => path.join(dir, 'plugins', 'cache', market, plugin, '1.0.0');
+  writeSkill(cached('first', 'probe'), PROBE);
+  writeSkill(cached('second', 'probe'), PROBE);
+  writeSkill(cached('first', 'inactive'), 'invalid: true\n');
+  const config = `[plugins."probe@first"]
+enabled = false
+[plugins."probe@second"]
+enabled = true
+[plugins.'inactive@first']
+enabled = false # intentionally disabled
+`;
+  fs.writeFileSync(path.join(dir, 'config.toml'), config);
+  const check = (...args) => {
+    const r = run(['check', '--agent', 'codex', '--model', 'm', '--json', ...args], env);
+    assert.strictEqual(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const result = check();
+  assert.deepStrictEqual(result.errors, []);
+  assert.deepStrictEqual(result.skills.map(s => s.file), [path.join(cached('second', 'probe'), 'VV.md')]);
+  assert.strictEqual(result.skills[0].trusted, false);
+  assert.strictEqual(check('--no-installed', '--root', cached('first', 'probe')).skills.length, 1);
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'config.toml'), 'utf8'), config);
+});
+
+test('check and status isolate per-client manifests, including trusted installations', () => {
+  const { home, env } = tmpHome();
+  const probe = (root, name) => writeSkill(path.join(home, root), PROBE.replace('name: vv-probe', 'name: ' + name));
+  const cli = (agent, ...args) => {
+    const r = run([...args, '--model', 'm', '--agent', agent, '--project', home, '--json'], env);
+    assert.strictEqual(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const names = report => report.skills.map(s => s.name).sort();
+  probe('.claude/registered', 'claude-only');
+  fs.mkdirSync(path.join(home, '.claude', 'plugins'));
+  fs.writeFileSync(path.join(home, '.claude', 'plugins', 'installed_plugins.json'), JSON.stringify({
+    plugins: { 'claude-only@local': [{ installPath: path.join(home, '.claude', 'registered') }] },
+  }));
+  probe('.gemini/skills/local', 'gemini-only');
+  probe('.gemini/antigravity/skills/local', 'antigravity-only');
+  probe('.kiro/skills/local', 'kiro-only');
+  probe('.codex/skills/local', 'codex-only');
+  probe('.codex/plugins/cache/first/addon/1.0.0', 'cached-addon');
+  const mirror = path.join(home, '.codex/plugins/cache/second/addon/1.0.0');
+  writeSkill(mirror, PROBE.replace('name: vv-probe', 'name: "cached-addon"'));
+  probe('extra/explicit', 'explicit-only');
+  const expected = {
+    'claude-code': ['claude-only'], 'gemini-cli': ['gemini-only'],
+    antigravity: ['antigravity-only'], kiro: ['kiro-only'], codex: ['cached-addon', 'codex-only'],
+  };
+  for (const [client, want] of Object.entries(expected)) {
+    const result = cli(client, 'check');
+    assert.deepStrictEqual(names(result), want, client);
+    assert(result.skills.every(s => s.trusted === (client === 'claude-code')));
+    assert.strictEqual(cli(client, 'status', want[0]).name, want[0]);
+    assert.deepStrictEqual(names(cli(client, 'check', '--no-installed', '--root', path.join(home, 'extra'))), ['explicit-only']);
+  }
+  probe('.codex/plugins/cache/second/addon/1.0.0', 'other-addon');
+  assert.deepStrictEqual(names(cli('codex', 'check')), ['cached-addon', 'codex-only', 'other-addon']);
+  probe('.codex/plugins/cache/second/addon/2.0.0', 'cached-addon');
+  assert.deepStrictEqual(names(cli('codex', 'check')), ['cached-addon', 'cached-addon', 'codex-only', 'other-addon']);
+});
+
+test('project default selects the client, CLI overrides it and other installations cannot supply complements', () => {
+  const { home, env } = tmpHome();
+  fs.mkdirSync(path.join(home, '.claude', 'plugins'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.claude', 'skill-vv.local.md'), '---\nagent: kiro\n---\n');
+  const sibling = path.join(home, 'only-in-claude');
+  fs.mkdirSync(sibling);
+  fs.writeFileSync(path.join(home, '.claude', 'plugins', 'installed_plugins.json'), JSON.stringify({
+    plugins: { 'gnox@gnomatix-oss-skills': [{ installPath: sibling }] },
+  }));
+  const dir = path.join(home, '.kiro', 'skills', 'probe');
+  writeSkill(dir, PROBE.replace('procedures:', 'complements:\n  - plugin: gnox\n    when_installed: active\n    when_absent: alone\nprocedures:'));
+  const check = (...args) => {
+    const r = run(['check', '--model', 'm', '--project', home, '--json', ...args], env);
+    assert.strictEqual(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const result = check('--root', dir);
+  assert.match(result.platform, /^kiro\//);
+  assert.strictEqual(result.skills.length, 1);
+  assert.strictEqual(result.skills[0].trusted, false);
+  assert.strictEqual(result.skills[0].complements[0].active, false);
+  assert.deepStrictEqual(check('--agent', 'gemini-cli').skills, []);
 });

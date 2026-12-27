@@ -2,7 +2,7 @@
 //
 // Single source of truth for CONTRACT_TEXT and CONTRACT_VERSION, consumed by:
 //   - session-start-contract.js  (SessionStart, both fresh-start and resume)
-//   - post-compact-contract.js   (PostCompact re-affirmation)
+//   - post-compact-contract.js   (SessionStart, source "compact": re-affirmation)
 //   - user-prompt-submit-contract.js (per-turn re-injection)
 //
 // All hooks reference this module so the contract text cannot drift between

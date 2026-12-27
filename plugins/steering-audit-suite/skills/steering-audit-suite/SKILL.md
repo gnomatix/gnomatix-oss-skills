@@ -47,13 +47,8 @@ If the document owner contests a finding, record the finding and the owner's res
 
 The author's direction of 2026-11-07, record `dir-cfq` in the GNOMATIX directions store.
 
-## BUGS
-
-- The "Resilience to correction" text in the four `audit-*` skills permits a second round after engaging with the owner's reasoning; the author's rule is to disagree once, with evidence, then defer. This skill's own section follows the author's rule; the four skills carry their first-cut wording.
-
 ## TODO
 
-- Put the four skills' "Resilience to correction" wording to the author and align it on his answer.
 - Open from the first-cut self-audit: the auditor's blind spot about itself (checks 5 and 7 of the checklist).
 - `rule-audit` overlaps the four `audit-*` skills; the author decides whether to merge, keep both or retire one (persistint-game-09iu).
 - Verification and validation on every claimed platform, named here until each has passed and is recorded in `VV.md`: claude-code/win32, claude-code/linux-wsl, claude-code/linux, claude-code/darwin, codex/win32, codex/linux-wsl, antigravity/win32, antigravity/linux-wsl, kiro/win32. Tracked as persistint-game-h1pu.

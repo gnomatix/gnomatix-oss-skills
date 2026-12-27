@@ -38,8 +38,9 @@ does not natively support:
    verbatim contract and log the user's response. At session resume,
    confirms a prior log exists and re-injects a binding-still-in-force
    reminder.
-2. **PostCompact hook** (sibling worker) — at every context compaction
-   event, re-injects the verbatim contract so the post-compaction context
+2. **Post-compaction hook** (`hooks/post-compact-contract.js`, registered
+   on `SessionStart` with matcher `compact`; `PostCompact` itself accepts no
+   context output) — after every context compaction, re-injects the verbatim contract so the post-compaction context
    contains the binding text.
 3. **UserPromptSubmit hook** (`hooks/user-prompt-submit-contract.js`) — at
    every user turn, re-injects the verbatim contract as

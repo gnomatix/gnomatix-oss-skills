@@ -1,6 +1,6 @@
 # AI-attribution defaults and session-start context injection: Codex CLI, Gemini CLI, Antigravity, Kiro
 
-Research date: 2026-11-04. Sources are each vendor's own docs site or source repository, plus the copies installed on this machine.
+Research began 2026-11-04; later checks give their own dates. Sources are each vendor's own docs site or source repository, plus the copies installed on this machine.
 
 How each fact is marked:
 - read: read on the official source, or observed directly on this machine. The quote is exact.
@@ -13,13 +13,13 @@ How each fact is marked:
 
 | Tool | Path | Version | Evidence |
 |---|---|---|---|
-| OpenAI Codex CLI | `codex.exe` bundled with the Codex desktop app | `codex-cli 0.166.0-alpha.5.1` | read: `codex.exe --version`. `codex` is not on PATH (`Get-Command codex` found nothing). `~/.codex/version.json` gives `"latest_version":"0.166.0"`. |
-| Google Gemini CLI | npm package `@google/gemini-cli`, installed under mise node 25.7.0 | `0.33.0-nightly.20260228.1ca5c05d0` (from its package.json) | read. The `gemini` mise shim is broken: `mise ERROR No version is set for shim: gemini` (no global node version is set). Latest upstream release is `v0.66.0`, published 2026-10-27 (from `gh api repos/google-gemini/gemini-cli/releases/latest`). |
-| Antigravity CLI (`agy`) | `agy.exe`, per-user install | `1.4.12` | read: `agy.exe --version`. No `antigravity` command is on PATH. |
-| Antigravity App | per-user install | the `version` file reads `44.5.1` | read |
-| Antigravity IDE | per-user install | product.json `"ideVersion": "2.6.0"`, `"version": "1.107.0"` | read |
-| Kiro CLI | `kiro-cli.exe`, per-user install | `kiro-cli 2.37.0` | read. Its `--help` offers `--v3  Launch the next generation Kiro agent` and `--v2  Use the V2 agent engine (the pre-3.0 default)`. |
-| Kiro IDE | `kiro.cmd`, per-user install | `1.4.62` (commit 8afe855...) | read: `kiro --version` |
+| OpenAI Codex CLI | `codex.exe` from mise (`mise\installs\codex\0.163.0\bin`), on PATH | `codex-cli 0.163.0` | read 2026-11-12: `codex --version`. On 2026-11-04 `codex` was not on PATH; the `codex.exe` bundled with the Codex desktop app printed `codex-cli 0.166.0-alpha.5.1`, and `~/.codex/version.json` gave `"latest_version":"0.166.0"`. |
+| Google Gemini CLI | npm package `@google/gemini-cli`, installed under mise node 25.7.0 | `0.33.0-nightly.20260228.1ca5c05d0` (from its package.json) | read 2026-11-04. The `gemini` mise shim is broken: `mise ERROR No version is set for shim: gemini` (no global node version is set). Latest upstream release is `v0.66.0`, published 2026-10-27 (from `gh api repos/google-gemini/gemini-cli/releases/latest`). |
+| Antigravity CLI (`agy`) | `agy.exe` from mise (`mise\installs\antigravity-cli\1.5.1`), on PATH | `1.5.5` | read 2026-11-12: `agy --version`. On 2026-11-04 it was a per-user install printing `1.4.12`. No `antigravity` command is on PATH. |
+| Antigravity App | per-user install | the `version` file reads `44.5.1` | read 2026-11-04 |
+| Antigravity IDE | per-user install | product.json `"ideVersion": "2.6.0"`, `"version": "1.107.0"` | read 2026-11-04 |
+| Kiro CLI | `kiro-cli.exe`, per-user install | `kiro-cli 3.2.0` | read 2026-11-12: `kiro-cli --version`. On 2026-11-04 it printed `kiro-cli 2.37.0`, and its `--help` offered `--v3  Launch the next generation Kiro agent` and `--v2  Use the V2 agent engine (the pre-3.0 default)`. |
+| Kiro IDE | `kiro.cmd`, per-user install | `1.4.121` (commit c796561...) | read 2026-11-12: `kiro --version`. It printed `1.4.62` on 2026-11-04 and `1.4.86` at the section 4b check. |
 
 Config directories present: `~/.codex`, `~/.gemini`, `~/.kiro` and `~/.antigravity`.
 - `~/.gemini` is shared by Gemini CLI and Antigravity. It holds `antigravity/`, `antigravity-cli/`, `antigravity-ide/`, `config/`, `GEMINI.md`, `settings.json` and `hooks/`.
@@ -27,13 +27,13 @@ Config directories present: `~/.codex`, `~/.gemini`, `~/.kiro` and `~/.antigravi
 
 ### WSL `agent-sandbox`
 
-One command ran before the coordinator's stop instruction arrived: `wsl -d agent-sandbox -- bash -lc 'command -v codex gemini kiro-cli ...; codex --version; gemini --version; kiro-cli --version'`. It returned:
+Read 2026-11-04: `wsl -d agent-sandbox -- bash -lc 'command -v codex gemini kiro-cli ...; codex --version; gemini --version; kiro-cli --version'` returned:
 ```
 bash: line 1: codex: command not found
 bash: line 1: gemini: command not found
 bash: line 1: kiro-cli: command not found
 ```
-No WSL command ran after that instruction. Nothing else in WSL was checked, including npm-global or mise paths outside the login PATH.
+This is the only WSL check on record. npm-global and mise paths outside the login PATH were not searched.
 
 ---
 
@@ -86,9 +86,9 @@ So whether attribution is on is decided server-side, for the signed-in account o
 
 ### 1.2 Setting to turn it off
 
-There is **no local config key** in 0.166.
+There is **no local config key**, in the source at the commit above or in the installed builds.
 
-- `codex_git_commit` is removed. read locally: `codex.exe features list` prints `codex_git_commit  removed  false`. The source (`codex-rs/features/src/lib.rs`) has `key: "codex_git_commit", stage: Stage::Removed, default_enabled: false` with the doc comment "Removed legacy git commit attribution guidance flag."
+- `codex_git_commit` is removed. read locally: `codex features list` prints `codex_git_commit  removed  false` in 0.166.0-alpha.5.1 (2026-11-04) and in 0.163.0 (2026-11-12). The source (`codex-rs/features/src/lib.rs`) has `key: "codex_git_commit", stage: Stage::Removed, default_enabled: false` with the doc comment "Removed legacy git commit attribution guidance flag."
 - `commit_attribution` (config.toml) is gone. read: a code search of openai/codex main finds no `commit_attribution` key in the config crates. It appears only in `ext/git-attribution`, `backend-client` and tests, as `commit_attribution_enabled`.
 - The official docs no longer document it. read: `https://developers.openai.com/codex/llms-full.txt`, 2.67 MB, downloaded 2026-11-04, has no hit for "Co-authored", "commit attribution" or "noreply@openai".
 - Using API-key auth instead of ChatGPT/Codex-backend auth disables attribution per the source quoted in 1.1. read from source logic, not documented.
@@ -99,7 +99,7 @@ There is **no local config key** in 0.166.
 
 - Locations: "Codex discovers hooks next to active config layers in either of these forms: `hooks.json`; inline `[hooks]` tables inside `config.toml`". Listed paths: "`~/.codex/hooks.json`", "`~/.codex/config.toml`", "`<repo>/.codex/hooks.json`", "`<repo>/.codex/config.toml`".
 - Plugins: "By default, Codex looks for `hooks/hooks.json` inside the plugin root. A plugin manifest can override that default with a `hooks` entry in `.codex-plugin/plugin.json`." Also: "Codex also sets `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` for compatibility with existing plugin hooks." `PLUGIN_ROOT` and `PLUGIN_DATA` are the Codex-native names.
-- Enabled by default: "Hooks are enabled by default. To turn them off in `config.toml`, set: [features] hooks = false". Locally, `features list` shows `hooks  stable  true`.
+- Enabled by default: "Hooks are enabled by default. To turn them off in `config.toml`, set: [features] hooks = false". Locally, `features list` shows `hooks  stable  true` in 0.166.0-alpha.5.1 and in 0.163.0.
 - Trust: "Before a non-managed hook can run, Codex requires you to review and trust the exact hook definition." "Codex records trust against the hook's current hash, so new or changed hooks are marked for review and skipped until trusted." Trust is granted in `/hooks` in the CLI, or under Settings > Hooks or **Review hooks** in the desktop app. For plugins: "If a plugin update changes a bundled script, Codex requires a new review even if the hook definition stays the same."
 - Timeout: "`timeout` is in seconds." "If `timeout` is omitted, Codex uses `600` seconds for most hooks."
 - Windows: "`commandWindows` is an optional Windows-only command override. In TOML, use `command_windows` or `commandWindows`."
@@ -124,7 +124,7 @@ There is **no local config key** in 0.166.
   }
 }
 ```
-In a plugin, `"command": "node \"${PLUGIN_ROOT}/hooks/session-start.js\""` is the documented form. read from source, `codex-rs/hooks/src/engine/discovery.rs` in openai/codex main at commit c483edf (2026-10-23): plugin hooks get `PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT`, `PLUGIN_DATA` and `CLAUDE_PLUGIN_DATA` in their environment, and each `${KEY}` in the command string is replaced with its value: `command.replace(&format!("${{{key}}}"), value)`. A plugin `hooks/hooks.json` written for Claude Code with `${CLAUDE_PLUGIN_ROOT}` works as written. The installed 0.166.0-alpha.5.1 build wasn't checked against that commit.
+In a plugin, `"command": "node \"${PLUGIN_ROOT}/hooks/session-start.js\""` is the documented form. read from source, `codex-rs/hooks/src/engine/discovery.rs` in openai/codex main at commit c483edf (2026-10-23): plugin hooks get `PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT`, `PLUGIN_DATA` and `CLAUDE_PLUGIN_DATA` in their environment, and each `${KEY}` in the command string is replaced with its value: `command.replace(&format!("${{{key}}}"), value)`. A plugin `hooks/hooks.json` written for Claude Code with `${CLAUDE_PLUGIN_ROOT}` works as written. Neither installed build (0.166.0-alpha.5.1 on 2026-11-04, 0.163.0 on 2026-11-12) was checked against that commit.
 
 The Claude-format JSON output `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"..."}}` is the documented Codex shape, so one script works for both tools.
 
@@ -218,7 +218,7 @@ Not applicable. No attribution feature or setting is documented, and none was fo
 
 ### 3.3 Session-start context injection
 
-**Hooks.** read from https://antigravity.google/docs/hooks/ (downloaded HTML, text at `dl\ag-hooks.txt`).
+**Hooks.** read from https://antigravity.google/docs/hooks/.
 
 Locations:
 - App: "Workspace level: .agents/hooks.json in your workspace root. Global level: ~/.gemini/config/hooks.json."
@@ -383,7 +383,7 @@ Run headless on Windows in scratch workspaces, with a probe hook that logs each 
 
 | Tool | Default attribution | Off switch | Session-start hook file | Expected stdout |
 |---|---|---|---|---|
-| Codex CLI 0.166 | Server-decided. When on: `Co-authored-by: Codex <noreply@openai.com>` plus PR line `Generated with [Codex](https://openai.com/codex/).`, injected as a developer prompt that says "Ignore any earlier instructions disabling Codex attribution" | No local key. `commit_attribution` and `codex_git_commit` were removed. Only the server `commit_attribution_enabled` controls it, and no user toggle is documented. | `~/.codex/hooks.json`, `<repo>/.codex/hooks.json`, `[hooks]` in config.toml, or plugin `hooks/hooks.json`. Hooks must be trusted first. | Plain text or Claude-style `hookSpecificOutput.additionalContext` JSON. Both are documented. |
+| Codex CLI (source main @ 71a4c07; installed 0.163.0) | Server-decided. When on: `Co-authored-by: Codex <noreply@openai.com>` plus PR line `Generated with [Codex](https://openai.com/codex/).`, injected as a developer prompt that says "Ignore any earlier instructions disabling Codex attribution" | No local key. `commit_attribution` and `codex_git_commit` were removed. Only the server `commit_attribution_enabled` controls it, and no user toggle is documented. | `~/.codex/hooks.json`, `<repo>/.codex/hooks.json`, `[hooks]` in config.toml, or plugin `hooks/hooks.json`. Hooks must be trusted first. | Plain text or Claude-style `hookSpecificOutput.additionalContext` JSON. Both are documented. |
 | Gemini CLI | None | n/a | `hooks.SessionStart` in `~/.gemini/settings.json` / `.gemini/settings.json`, or extension `hooks/hooks.json` | JSON only, `hookSpecificOutput.additionalContext`. Plain text is shown as a systemMessage, not added as context. |
 | Antigravity (App/CLI/IDE) | None documented or found | n/a | `~/.gemini/config/hooks.json` or `.agents/hooks.json` (named-hook object), or plugin `<root>/hooks.json` with relative paths | `{"injectSteps":[{"systemMessage":{"systemMessage":"..."}}]}` or `[{"userMessage":"..."}]`. The Claude shape is not documented. |
 | Kiro IDE | Off: `git.addAICoAuthor` default `"off"`, a setting of the bundled VS Code git extension. When on, the trailer is `Co-authored-by: Copilot <copilot@github.com>`, crediting Copilot, not Kiro. | `"git.addAICoAuthor": "off"` | `.kiro/hooks/*.json`, `trigger: "SessionStart"` | Plain stdout, added to context on exit 0 |

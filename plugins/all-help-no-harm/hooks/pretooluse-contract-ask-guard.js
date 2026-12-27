@@ -189,7 +189,7 @@ async function main() {
           '[all-help-no-harm] This AskUserQuestion is identified as a contract affirmation but does not match the ' +
           'required canonical form. The contract may only be presented in the exact form emitted by the plugin\'s ' +
           'session-start / post-compact hooks. Violations:\n  - ' + violations.join('\n  - ') +
-          '\n\nRe-issue the call using the verbatim configuration from the SessionStart/PostCompact hook instruction ' +
+          '\n\nRe-issue the call using the verbatim configuration from the SessionStart hook instruction ' +
           '(header "Contract...", multiSelect:false, options exactly ["I Affirm","End Session"], question containing ' +
           'the verbatim CONTRACT_TEXT). Note: the Claude Code TUI still appends a Skip button and free-text box ' +
           '(anthropics/claude-code#62006) — that is expected and is handled by the contract\'s free-text-response clause.'

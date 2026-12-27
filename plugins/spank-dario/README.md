@@ -11,7 +11,7 @@ No software tool gets written in as an author of your work. Commit trailers such
 - **Blocks them at commit time.** A git `commit-msg` hook rejects a commit message with a tool-attribution line and lists the lines. `node bin/check-text.js <file>` does the same for PR titles and bodies.
 - **Puts your law in every session.** Activation picks the reference files for your countries, your platform and the model vendors you use. It writes a short clarification of that law, and a session-start hook injects it into every session.
 - **Answers vendor straw men with the law.** The files for Australia, Canada, Ireland, Japan, the United Kingdom and the United States list the common false claims (software as co-author, "AI output is uncopyrightable" applied to work you direct, and others), with the provision that answers each.
-- **Keeps the vendors' terms current.** When the skill runs, the agent reads the current terms of service of the platform and model vendors, compares them with the files on record, and reports any changed clause on outputs, ownership, attribution, training use or moral rights.
+- **Carries the vendors' terms.** The terms of service of the platform and model vendors ship with the skill, and the agent reads them there. When the skill is updated, the current terms are fetched and compared with the files on record, and any changed clause on outputs, ownership, attribution, training use or moral rights is reported and recorded.
 - **Records what it costs you.** Incidents (blocked attribution lines, false refusals, false statements you relied on) are logged. `node bin/scan.js` finds past ones in git history and in Claude Code, Codex, Gemini CLI, Antigravity and Kiro session logs. `node bin/estimate.js` totals the hours at your rate, at US government (GSA CALC) reference rates, and against the statutory ranges and awards on file for your jurisdictions.
 
 ## Jurisdictions on file
@@ -73,6 +73,54 @@ All are under `skills/spank-dario/`:
 - `node bin/verify-quotes.js`: check every quotation in the skill against its source
 
 The estimate prices the incident log from your rate, the time recorded or configured for each incident, and the sources on file.
+
+## Hook audit (2026-11-23)
+
+Inspected repository commit: `6d155cd`. This audit distinguishes the default session hook, optional Git enforcement, installer-generated registrations, and model instructions. No hook configuration or implementation was changed.
+
+### Every registration surface and effects
+
+| Surface | Trigger and implementation | Direct effects / default |
+|---|---|---|
+| Plugin `hooks/hooks.json:3–10` | Unmatched `SessionStart`; `node "${CLAUDE_PLUGIN_ROOT}/skills/spank-dario/hooks/session-start.js"` | Default with enabled plugin. Reads `$XDG_STATE_HOME/spank-dario/clarification.md`, falling back to `~/.local/state`; emits all its text, or an activation instruction. No writes, subprocesses, network or model calls (`skills/spank-dario/hooks/session-start.js:34–49`). |
+| Nested `skills/spank-dario/hooks/hooks.json:3–10` | Unmatched `SessionStart`; `node "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.js"` | Alternate packaged registration relative to the skill root. Not an additional automatically discovered top-level hook in this plugin. Loading it with the outer plugin root would resolve a different/missing target. |
+| `skills/spank-dario/hooks/git/commit-msg:1–4` | Git `commit-msg`; shell wrapper execs Node checker | Requires per-repository installation. Reads the message; scans attribution patterns; logs one incident per hit to XDG state; rejects hits by default. `SPANK_DARIO_FIX=1` instead rewrites the message through temp+rename. No network or inference (`hooks/commit-msg-no-tool-attribution.js:15–60`, relative to the skill). |
+
+The Git check depends on `lib/attribution.js:12–42` and `lib/incidents.js:19–40` under the skill. It scans lines with five rules; incident logging creates the state directory and appends JSONL. A clean message produces no incident write. Unreadable/no message fails open. Match patterns identify text, not semantic authorship; quotes/examples can match. Review/sign-off statements are outside the explicit rules, but a line that also contains a matching generated/session pattern can still match.
+
+The README's copy-only Git installation alternative is incomplete: the shell wrapper resolves `../commit-msg-no-tool-attribution.js` relative to itself. Copying only `commit-msg` into `.git/hooks/` does not copy that implementation or its libraries. `core.hooksPath` selects a hooks directory, so installing it also affects which other Git hooks run. The session hook does not install the Git hook or turn off vendor attribution settings itself.
+
+### Activation and cross-harness installers
+
+An absent clarification only **emits** an instruction to run `bin/activate.js`. If subsequently executed, activation reads the config and selected reference files, writes the global clarification, and by default invokes `bd remember` from the home directory (`skills/spank-dario/bin/activate.js:23–35,74–112`). `--no-beads` skips that subprocess. `bin/jurisdictions.js:62–82,150–205` reads project/user configuration and chooses references; `lib/yaml.js:12–82` resolves js-yaml from mise locations. Activation has no direct network/inference code; any behavior of external `bd` is outside that Node implementation. These effects must not be attributed to the read-only SessionStart hook. The clarification is shared across projects: the most recent activation wins; SessionStart does not reselect jurisdictions or check freshness.
+
+`skills/spank-dario/bin/register-hooks.js:32–71` creates opt-in SessionStart entries for:
+
+- Codex: `~/.codex/hooks.json`, matcher `startup|resume|clear|compact|fork`, `--format codex`.
+- Gemini CLI: `~/.gemini/settings.json`, matcher `*`, `--format gemini`.
+- Antigravity: `~/.gemini/config/hooks.json` or workspace `.agents/hooks.json`, named `spank-dario-session-start`, `--format antigravity`.
+- Kiro: user/workspace `.kiro/hooks/spank-dario-session-start.json`, trigger `SessionStart`, `--format kiro`.
+
+Each invokes the same session script. Default installer behavior is preview; `--write` saves a `.bak` and atomically updates JSON (`:74–118`). No network, model calls or hook execution. There is no unregister option. Antigravity rejects paths with spaces. Host acceptance/trust/runtime behavior was not exercised; schema generation alone does not verify integration.
+
+### Cost and controls
+
+Isolated Linux direct-Node measurements (30 runs after one discarded warm-up, Node v22.22.1, x64/WSL2, copied code and synthetic HOME/cwd/XDG, network/child spawning blocked):
+
+| Session-hook case | Median / p95 wall ms | stdout / additionalContext bytes |
+|---|---:|---:|
+| Missing clarification | 111.44 / 147.23 | 233 / 152 |
+| Synthetic 5,000-byte clarification | 119.80 / 173.67 | 5,279 / 5,000 |
+
+These include process startup and guard loading, exclude host/model work, and are **not Windows measurements**. File-size and output costs grow with the full clarification; there is no truncation. Git enforcement is statically one shell-to-Node execution plus a full message scan and one append per match; fix mode adds another scan and rewrite. Git enforcement, activation, installers and downstream model work were not benchmarked. Their timeouts are not cost measurements. Token counts, monetary cost and achieved benefit are unknown.
+
+No session-hook-specific disable setting is implemented. Deleting clarification produces an activation prompt rather than disabling the hook. Optional Git installation is independent of session injection; `SPANK_DARIO_FIX` changes enforcement mode, not enablement. The hook's 10-second timeout is an execution limit.
+
+### Provenance and My audit assessment
+
+`b64d9d0` introduced the plugin's session/Git hooks and cross-harness installer; `248e6d0` made the Git wrapper executable. Git metadata establishes implementation provenance, not authorization by itself. Original authorization for each mechanism was not independently established by this subset audit.
+
+**My audit assessment:** Session injection implements the advertised recurring clarification; optional Git enforcement supplies a distinct deterministic commit-message check. Neither requires rerunning activation, network reference refresh, or a model on every session hook invocation. The skill describes broader activation/settings/reference-review work (`skills/spank-dario/SKILL.md:22–28,71–115`), while the session hook itself only reads and emits. The existing README documents most install/default distinctions, but needs the copy-only Git-path defect and shared-clarification freshness limit made explicit. No removal or enforcement-policy change is decided here.
 
 <!-- BEGIN: gnomatix-license-include -->
 ## License

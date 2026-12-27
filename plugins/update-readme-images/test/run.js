@@ -233,10 +233,18 @@ function runMagick(args) {
     const tmplPath = path.join(visualsTmp, 'ext-custom', 'release-v0.2.0-banner-prompt.md');
     const tmpl = fs.existsSync(tmplPath) ? fs.readFileSync(tmplPath, 'utf8') : '';
     check(
-      /^---\r?\n[\s\S]*?\nhighlights:/.test(tmpl) && /Use these style documents/.test(tmpl) && /\nauto-generated: true\n/.test(tmpl) &&
-        /## Render instructions/.test(tmpl) && /1376/.test(tmpl) && /768/.test(tmpl) &&
-        /## Changelog/.test(tmpl) && tmpl.includes('# Release v0.2.0') && /## Style documents \(inlined\)/.test(tmpl),
-      'writing a release note with no prompt file creates release-v<X>-banner-prompt.md: front matter, the style-document instruction, the render instructions (dimensions), the changelog and the style documents inlined'
+      /^---\r?\n[\s\S]*?\nhighlights:/.test(tmpl) && /\nauto-generated: true\n/.test(tmpl) &&
+        /^## FORMAT$/m.test(tmpl) && /16:9/.test(tmpl) && /1376/.test(tmpl) && /768/.test(tmpl) && /JPEG/.test(tmpl) && /1280.640/.test(tmpl) &&
+        /^## STYLE$/m.test(tmpl) &&
+        /^## SCENE$/m.test(tmpl) &&
+        /^## TITLE$/m.test(tmpl) && tmpl.includes('v0.2.0') &&
+        /^## LETTERING$/m.test(tmpl) &&
+        /^## CHECKS$/m.test(tmpl) &&
+        /^## AVOID$/m.test(tmpl) &&
+        /^## REFERENCE IMAGES$/m.test(tmpl) &&
+        /^## OUTPUT$/m.test(tmpl) && /assets\/drafts\//.test(tmpl) &&
+        !/## Changelog/.test(tmpl) && !tmpl.includes('# Release v0.2.0') && !/## Style documents \(inlined\)/.test(tmpl),
+      'writing a release note with no prompt file creates release-v<X>-banner-prompt.md: front matter, FORMAT, STYLE, SCENE, TITLE, LETTERING, CHECKS, AVOID, REFERENCE IMAGES, OUTPUT sections; no changelog, no inlined style docs'
     );
     const again = spawnSync(process.execPath, relArgs, { encoding: 'utf8', windowsHide: true, env: relEnv });
     check(

@@ -1,6 +1,6 @@
 # goal-compliant-task-queue: system design
 
-Source of requirements: Brett's words, in [`../skills/goal-compliant-task-queue/references/brett-spec.md`](../skills/goal-compliant-task-queue/references/brett-spec.md). Principle (Brett, 2026-11-05 23:46): "a RELIABLE SOFTWARE TOOL will do PROGRAMMATIC work"; and "NO FUCKING HOOKS".
+Source of requirements: Brett Whitty's architectural specification in [`../skills/goal-compliant-task-queue/references/brett-spec.md`](../skills/goal-compliant-task-queue/references/brett-spec.md) (A1–A81). Core design principles: deterministic software handles programmatic state and record-keeping, while zero hooks intercept prompts or tool calls.
 
 ## Components
 
@@ -74,7 +74,7 @@ Metrics (`worklog metrics`): questions opened / open / answered / resolved; minu
 | Question left unasked while new ones open (A6) | `open` warns; `status` "Answer ready, Brett not asked"; hub ● and pane ⚠️; metric `ready_not_asked` |
 | Record made before "yes" (A7) | `resolve` refuses; `status` / `metrics` `records_before_yes` |
 | Task without a document, document without a task or page | `status --tasks <ids>` orphans |
-| His words altered | stored as read; tests compare bytes (profanity, quotes, CRLF, U+2028, emoji) |
+| His words altered | stored as read; tests compare bytes (quotes, backtick fences, script tags, CRLF, U+2028, emoji) |
 | Page script broken by content (the q1.html incident) | content is JSON in a data script with `<` escaped; tests parse every generated page's script |
 | Pane or hub stale (A18) | both built from one `worklog sync`; test checks the hub's data equals `worklog.json` |
 | Two writers at once | lock file; stale lock removed after 60 s |

@@ -1,4 +1,4 @@
-// gnox — SessionStart & PostCompact hook
+// gnox — SessionStart hook (every source, including "compact" after a compaction)
 //
 // Establishes the GNOMATIX Namespacing Convention and surfaces the Active GNOX
 // Marketplace Topology (installed standalone/complementary plugins and optional
@@ -105,6 +105,28 @@ function buildNamespacingContext(workspaceRoot, topology) {
   ].join('\n');
 }
 
+// --format picks the output each CLI documents for its session-start hook:
+//   claude, codex, gemini  {"hookSpecificOutput":{"hookEventName":...,"additionalContext":...}}
+//   antigravity            {"injectSteps":[{"systemMessage":{"systemMessage":...}}]}
+//   kiro, plain            the text itself on stdout
+// Default: claude. scripts/register-hooks.js writes the entry for each CLI other than Claude Code.
+function formatArg() {
+  const i = process.argv.indexOf('--format');
+  return i >= 0 && process.argv[i + 1] ? String(process.argv[i + 1]).toLowerCase() : 'claude';
+}
+
+function emit(text, eventName, format) {
+  if (format === 'kiro' || format === 'plain') {
+    process.stdout.write(text.endsWith('\n') ? text : text + '\n');
+  } else if (format === 'antigravity') {
+    process.stdout.write(JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: text } }] }));
+  } else {
+    process.stdout.write(
+      JSON.stringify({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } })
+    );
+  }
+}
+
 (async () => {
   let payload = {};
   try {
@@ -118,10 +140,9 @@ function buildNamespacingContext(workspaceRoot, topology) {
       (payload && payload.cwd) ||
       process.env.CLAUDE_PROJECT_DIR ||
       process.cwd();
-    const eventName =
-      payload && payload.hook_event_name === 'PostCompact'
-        ? 'PostCompact'
-        : 'SessionStart';
+    // PostCompact takes no hookSpecificOutput; post-compaction context goes in
+    // through SessionStart (source "compact").
+    const eventName = 'SessionStart';
     const homeOverride = process.env.GNOX_DISCOVERY_HOME || undefined;
     const includeUser = process.env.GNOX_DISCOVERY_NO_USER !== '1';
     const workspaceRoot = detectWorkspaceRoot(projectDir);
@@ -132,14 +153,7 @@ function buildNamespacingContext(workspaceRoot, topology) {
     });
     const additionalContext = buildNamespacingContext(workspaceRoot, topology);
 
-    process.stdout.write(
-      JSON.stringify({
-        hookSpecificOutput: {
-          hookEventName: eventName,
-          additionalContext,
-        },
-      })
-    );
+    emit(additionalContext, eventName, formatArg());
   } catch (err) {
     try {
       process.stderr.write(`[gnox] session-namespace error (ignored): ${err && err.message}\n`);

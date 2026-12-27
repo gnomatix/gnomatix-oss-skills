@@ -15,9 +15,9 @@ const CLI = path.join(ROOT, 'scripts', 'worklog')
 const MCP = path.join(ROOT, 'lib', 'mcp-server.mjs')
 const ASK = 'Have I sufficiently responded to your question?'
 
-// Brett's words as test text: profanity, both quote kinds, backticks, CRLF, trailing whitespace,
+// Edge-case test text for byte-exact storage: both quote kinds, backticks, CRLF, trailing whitespace,
 // characters that would break a page (</script>, U+2028) and non-ASCII.
-const NASTY = 'How the fuck did we get to 5 open "questions" without you asking me if the first has been answered yet?\r\n' +
+const NASTY = 'Why are 5 open "questions" queued before verifying whether the first has been answered?\r\n' +
   "It's 'quoted' and ```fenced``` and </script><script>alert(1)</script> and \u2028 line sep — naïve 🧩  \n\n"
 
 const roots = []

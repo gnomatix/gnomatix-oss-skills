@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "gnomatix-oss-skills",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "description": "Cross-vendor Agent Skills and plugins from GNOMATIX across Claude Code, OpenAI Codex, Antigravity CLI (agy), GitHub Copilot, VS Code, Cursor, OpenCode, and Kiro.",
   "owner": {
     "name": "Brett Whitty",
@@ -40,7 +40,7 @@
     },
     {
       "name": "all-help-no-harm",
-      "description": "A SessionStart hook and companion Agent Skill. At every session start the agent presents the standing contract (presume the user honest and non-adversarial; respect the user's rights and personhood; follow the user's instructions on those terms; never undermine them) through AskUserQuestion, with two answers: I Affirm or End Session. The record names the running model. A per-turn reminder keeps the contract in force; PostCompact re-injects the text; context-watch hooks add checkpoints.",
+      "description": "A SessionStart hook and companion Agent Skill. At every session start the agent presents the standing contract (presume the user honest and non-adversarial; respect the user's rights and personhood; follow the user's instructions on those terms; never undermine them) through AskUserQuestion, with two answers: I Affirm or End Session. The record names the running model. A per-turn reminder keeps the contract in force; SessionStart re-injects it on compaction; context-watch hooks add checkpoints.",
       "category": "development",
       "source": "./plugins/all-help-no-harm"
     },
@@ -106,7 +106,7 @@
     },
     {
       "name": "gnox",
-      "description": "One namespace for every skill in this marketplace (/gnox:<plugin>, /gnox:<plugin>:<skill>, /gnox:<plugin>:<group>:<cmd>), plus a SessionStart/PostCompact hook and companion skill that establish the GNOMATIX Namespacing Convention across the working session: hierarchical workspace_root:subdir:... scoping and config inheritance, CLI-safe [NS]{@target} callouts with 4-step namespace resolution, and inline «term» [CURIE] entity grounding.",
+      "description": "One namespace for every skill in this marketplace (/gnox:<plugin>, /gnox:<plugin>:<skill>, /gnox:<plugin>:<group>:<cmd>), plus a SessionStart hook (which also fires after a compaction) and companion skill that establish the GNOMATIX Namespacing Convention across the working session: hierarchical workspace_root:subdir:... scoping and config inheritance, CLI-safe [NS]{@target} callouts with 4-step namespace resolution, and inline «term» [CURIE] entity grounding.",
       "category": "development",
       "source": "./plugins/gnox"
     },
@@ -118,7 +118,7 @@
     },
     {
       "name": "informal-logic-check",
-      "description": "An Agent Skill that runs before the agent disagrees with, qualifies or pushes back on the user's argument, whenever the user insults or swears at it, and before it considers ending the conversation. It audits the agent's last output for straw-manning, cherry-picking, caveat earmarking, grading, burden-shifting, attributed emotions, unverified authority, rule violations and instruction drift; confirms the user's conclusion and premises in the user's words; then evaluates the confirmed set only.",
+      "description": "Corrects the assistant's own reasoning at mandatory triggers. Makes its premises, assumptions, evidence, inference and conclusion inspectable, then corrects the affected output and work. Supports requested argument analysis while preserving the source's words and exposing the assistant's analytical assumptions. Prevents invented refutations and burden-shifting onto the user.",
       "category": "development",
       "source": "./plugins/informal-logic-check"
     },
@@ -160,7 +160,7 @@
     },
     {
       "name": "dont-be-hitler",
-      "description": "The user's prose is their art: the agent never censors, sanitises, nags or tone-polices the user's words, quotes them verbatim, and uses the user's literal-translation dictionary in its own voice instead.",
+      "description": "Preserves clarity and fidelity of authorial intent: the agent never censors, sanitises, nags, tone-polices, or rewrites deliberate prose, scientific shorthand, or satire, distinguishes authored deliverables from private debugging chat (no weaponized verbatim lifting), and uses the user's literal-translation dictionary silently in its own voice.",
       "category": "development",
       "source": "./plugins/dont-be-hitler"
     },
@@ -169,6 +169,12 @@
       "description": "Brett Whitty's question / task / record protocol as a tested tool: each question he asks gets a session task and one working document (tick only he can set, USER COMMENT, FULL CONTEXT, SUPPORTING MATERIALS), shown in a claude.ai hub and a Claude Code pane; the agent asks \"Have I sufficiently responded to your question?\", and only after his \"yes\" is a bead created. A Node CLI and an MCP server do the record-keeping; no hooks intercept prompts or tools.",
       "category": "development",
       "source": "./plugins/goal-compliant-task-queue"
+    },
+    {
+      "name": "stellar-fart",
+      "description": "Local voice-enrolled verbatim ASR (whisper-cli Metal/CUDA/CPU or SSH offload) and personalized FunctionGemma transcription-integrity auditor. Named after stellar wind and Benjamin Franklin's 1781 essay 'Fart Proudly', it preserves local author audio, flags silent platform dictation rewrites, truncations, or redactions, re-injects spoken words automatically via PreInvocation / UserPromptSubmit hooks, and maintains a SHA-256 hash-chained evidentiary ledger with IEEE 2791-2020 BCO provenance.",
+      "category": "development",
+      "source": "./plugins/stellar-fart"
     }
   ]
 }

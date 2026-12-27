@@ -158,6 +158,24 @@ Nothing else is needed on the six built platforms. To turn blocking on, set `AGE
 
 All three Stop / SubagentStop plugins operate independently when installed solo and complement each other without conflict when installed together.
 
+## Hook audit (2026-11-23)
+
+**Registered behavior.** [hooks/hooks.json](hooks/hooks.json) registers Stop and SubagentStop. The command first attempts a platform-named Go binary, then Node with `--prefer-embedded-go`. Node can resolve and launch the bundled binary itself, or use its external-scorer fallback. The preferred Node path is a **subprocess**, contrary to the earlier “in-process” wording. Shell platform variables and Node platform detection are different resolution paths. Evidence: `hooks/hooks.json:4-23`; `hooks/agent-darktriad-check.js:426-480`.
+
+**Effects and writes.** Go extracts a direct reply or reads the subagent/main transcript, scores locally through 15 KontentKop metrics, computes BC and optionally annotates text. It hashes the full reply, caps scoring at 100,000 UTF-8 bytes, and appends a record under the configured state directory, creating directories as needed. Node fallback caps 100,000 JavaScript string units instead. Logging is default; blocking is opt-in. Active-stop protection suppresses blocking, not Go scoring/logging. A failed log write does not necessarily clear a block. Go serializes `logged:false` before updating the field; Node assigns its logged result after serialization, so neither saved field proves successful persistence. Evidence: `internal/hook/hook.go:194-328,334-345,384-493`; `hooks/agent-darktriad-check.js:357-419`.
+
+**Known differences.** Go compares unrounded BC directly with the blocking threshold. Node fallback requires a flagged scorer summary and parses rounded values; scorer flag thresholds can prevent a lower blocking threshold from taking effect. The earlier equivalence claim is therefore too strong. The direct binary branch also does not use Node's external-binary selection logic. Evidence: `hooks/agent-darktriad-check.js:232-335,453-480`; `internal/hook/hook.go:311-345,480-492`.
+
+**Dependencies, network and cost.** The embedded source imports Go standard libraries, local KontentKop scoring/pipeline code and YAML parsing. The pinned scorer identified in `hooks/bin/NOTICE:1-3` is `eb83e6a`. Its reachable scoring path performs local lexicon/regex scans, span processing and annotation; it does not call a model or network service. The optional external executable is a configurable trust/dependency boundary whose arbitrary behavior cannot be guaranteed here. The hook build script is a separate six-platform build process, not a runtime hook dependency.
+
+Cost includes executable startup, possible Node-plus-child startup, whole-transcript allocation, full-reply hashing, many repeated scans over bounded scoring input, span sorting, and one log append. Some literal matching repeatedly searches the text; a blanket linear-time claim is unsupported. Go retry waits sleep; Node uses Atomics.wait where available. The README's approximately 7 ms claim was not reproduced in this audit and does not establish current interactive latency. Runtime/RSS, false-positive frequency, continuation tokens and monetary costs remain unknown. The 30-second registration and child-process timeouts are limits, not costs.
+
+**Default and required feature.** Registration provides automatic end-of-turn scoring/logging. Blocking requires configuration. These mechanisms are required for those automatic features, not for manual use of the review skill. No dedicated cross-harness installer is provided here.
+
+**My audit assessment.** The heuristic implementation and fixture machinery provide a testable scoring mechanism, not proof of motive, personality or authorization. The inspected material does not establish that logging every reply or running all metrics is necessary for the core review. Source inspection does not prove reproducibility of the shipped binaries.
+
+**Provenance.** `e7bb289` introduced the JS implementation on 2026-11-02 under kontentkop-agent-output; `9c01ff4` introduced Go; `eea3c79` integrated the Go path under the renamed plugin; `f0fdf3b` added the preferred-binary fallback. Agent/model annotations in commit messages describe provenance, not authorization. No scorer or live hook was executed.
+
 <!-- BEGIN: gnomatix-license-include -->
 ## License
 

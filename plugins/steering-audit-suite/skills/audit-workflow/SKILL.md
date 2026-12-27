@@ -68,7 +68,7 @@ When in this repo:
 
 ## Resilience to Correction
 
-If the document owner contests a finding, quote the finding back with the owner's response in the audit record. Do not silently drop a contested finding; do not double down without engaging with the owner's reasoning.
+If the document owner contests a finding, record the finding and the owner's response in the audit record. State the disagreement once, with evidence; the owner's decision then controls.
 
 ## Standalone-Mode Note
 

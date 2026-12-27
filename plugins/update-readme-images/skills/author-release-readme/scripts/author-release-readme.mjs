@@ -5,7 +5,7 @@
 // imagery managed through `update-readme-images.mjs`, plus GitHub Release rendering.
 //
 // Usage:
-//   node author-release-readme.mjs [--version <X.Y.Z>] [--prev-tag <vX.Y.Z>] [--subtitle "..."] [--highlights-file <file, one change per line>] [--repo <dir>] [--apply-images] [--render-github-body] [--publish-github-release] [--json]
+//   node author-release-readme.mjs [--version <X.Y.Z>] [--prev-tag <vX.Y.Z>] [--subtitle "..."] [--highlights-file <file, one change per line>] [--scene-file <file>] [--repo <dir>] [--apply-images] [--render-github-body] [--publish-github-release] [--json]
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -318,53 +318,117 @@ function markdownSection(md, startRe) {
   return lines.slice(i, j).join('\n').replace(/\n-{3,}\s*$/, '').trim();
 }
 
-// Render-agent instructions for the release banner: the resolved rule's panel (target, type,
-// dimensions, OG companion), the namespace's reference images, and update-readme-images' own
-// SKILL.md text for that panel type and for draft staging.
-function renderInstructions(res, version) {
+// Build the structured prompt sections (FORMAT, STYLE, SCENE, TITLE, LETTERING, CHECKS, AVOID,
+// REFERENCE IMAGES, OUTPUT) from the resolved panel/config.  Returns an array of lines.
+function buildPromptSections(res, version, { highlights, sceneText, styleDocs }) {
   const panels = (res.matched_rules || []).flatMap((r) => (r.panels || []).map((p) => ({ rule: r, p })));
   const hit = panels.find(({ p }) => /releases\/release-/.test(p.resolved_src || p.src_pattern || '')) || panels[0];
-  const out = ['## Render instructions', ''];
-  if (hit) {
-    const { p } = hit;
-    const d = p.dimensions || {};
-    const target = String(p.resolved_src || '').replace(/^(\.\.\/)+/, '');
-    out.push(
-      `- Target: \`${target || `assets/images/releases/release-v${version}-banner.jpg`}\` (panel \`${p.id}\`, type \`${p.type}\`, placement \`${p.placement}\`, alt "${p.resolved_alt || ''}").`,
-      `- Size: ${d.aspect_ratio || '?'} at ${d.width || '?'}x${d.height || '?'}, ${d.format || 'JPEG'}.`
-    );
-    const og = p.resolved_companion_og || p.companion_og_image;
-    if (og && og.enabled !== false) {
-      out.push(`- Companion social preview: \`${String(og.src || og.src_pattern || '').replace(/^(\.\.\/)+/, '')}\`, ${og.width}x${og.height}, under ${og.max_bytes} bytes.`);
-    }
-  }
+  const d = hit ? (hit.p.dimensions || {}) : {};
+  const target = hit ? String(hit.p.resolved_src || '').replace(/^(\.\.\/)+/, '') : `assets/images/releases/release-v${version}-banner.jpg`;
+  const og = hit ? (hit.p.resolved_companion_og || hit.p.companion_og_image) : null;
   const refs = ((res.effective && res.effective.reference_images) || []).map((i) => (typeof i === 'string' ? i : i && i.path)).filter(Boolean);
-  if (refs.length) out.push(`- Reference images to pass with the prompt (style anchors): ${refs.map((r) => `\`${r}\``).join(', ')}.`);
-  out.push('');
-  const skill = safeReadText(path.join(PLUGIN_ROOT, 'skills', 'update-readme-images', 'SKILL.md')) || '';
-  const typeName = hit && hit.p.type ? hit.p.type : 'top-level-panel';
-  for (const sec of [markdownSection(skill, new RegExp(`^###\\s.*\`${typeName}\``)), markdownSection(skill, /^##\s.*Non-Destructive Draft Staging/)]) {
-    if (sec) out.push('From update-readme-images SKILL.md:', '', sec, '');
+  const guideSummary = (res.resolved_guides && res.resolved_guides.length > 0) ? res.resolved_guides.map((g) => g.summary).filter(Boolean).join(' ') : '';
+  const palette = (res.effective && res.effective.palette) || {};
+  const typo = (res.effective && res.effective.typography && res.effective.typography.in_scene_titles) || '';
+
+  const out = [];
+
+  // FORMAT
+  out.push('## FORMAT', '',
+    `- Aspect ratio: ${d.aspect_ratio || '16:9'}`,
+    `- Dimensions: ${d.width || 1376}x${d.height || 768} pixels`,
+    `- Format: ${d.format || 'JPEG'}, quality 90-92, under 1 MB`,
+    `- Main action inside centre ${og && og.width ? og.width : 1280}x${og && og.height ? og.height : 640} (OG safe area)`,
+  );
+  if (og && og.enabled !== false) {
+    out.push(`- Companion OG social preview: \`${String(og.src || og.src_pattern || '').replace(/^(\.\.\/)+/, '')}\`, ${og.width}x${og.height}, under ${og.max_bytes || 1048576} bytes`);
   }
+  out.push('');
+
+  // STYLE
+  out.push('## STYLE', '');
+  if (guideSummary) out.push(guideSummary, '');
+  if (Object.keys(palette).length > 0) {
+    out.push('Palette:');
+    for (const [name, hex] of Object.entries(palette)) out.push(`- ${name}: ${hex}`);
+    out.push('');
+  }
+  if (typo) out.push(`In-scene titles: ${typo}`, '');
+  if (styleDocs.length > 0) {
+    out.push('Source style documents (read these for full guidance):');
+    for (const d of Array.from(new Set(styleDocs))) out.push(`- ${path.basename(d)}`);
+    out.push('');
+  }
+
+  // SCENE
+  out.push('## SCENE', '');
+  if (sceneText) {
+    out.push(sceneText.trim(), '');
+  } else {
+    out.push('Compose one scene from the release highlights below that maps to engaging, humorous',
+      'or fun visual elements consistent with the style guide:', '');
+    for (const h of highlights) out.push(`- ${h}`);
+    out.push('');
+  }
+
+  // TITLE
+  const subtitle = highlights.length > 0 ? highlights[0] : '';
+  out.push('## TITLE', '',
+    `Carved or painted diegetic signage (mahogany plaque, brass plate, heraldic scroll, or 1980s`,
+    `G.I. Joe slanted stencil) reading the release title, with a tag "RELEASE v${version}".`,
+    'No face or head covered by the signage. At least 5% top-edge headroom.', '');
+
+  // LETTERING
+  out.push('## LETTERING', '',
+    'Only the text specified in the TITLE and SCENE sections appears in the image.',
+    'All lettering is rendered natively as diegetic in-scene elements (signs, plaques, tags).', '');
+
+  // CHECKS
+  out.push('## CHECKS', '',
+    '- Every character has exactly two normal arms and two normal hands.',
+    '- No face or head is hidden behind signage, objects or frame edges.',
+    '- All specified in-scene text elements are visible and legible.',
+    '- Main action fits inside the OG safe area.', '');
+
+  // AVOID
+  out.push('## AVOID', '',
+    '- Photorealistic, dark, grim, horror, sepia, monochrome, or anime/manga styles.',
+    '- Real-person names or likenesses.',
+    '- Text not specified in TITLE or SCENE.', '');
+
+  // REFERENCE IMAGES
+  out.push('## REFERENCE IMAGES', '');
+  if (refs.length > 0) {
+    out.push('Pass these style-anchor images with the prompt:');
+    for (const r of refs) out.push(`- \`${r}\``);
+  } else {
+    out.push('(No reference images resolved; run update-readme-images --resolve on the release note.)');
+  }
+  out.push('');
+
+  // OUTPUT
+  out.push('## OUTPUT', '',
+    `- Stage drafts in \`assets/drafts/\`, never overwrite an existing image.`,
+    `- Target path: \`${target}\``,
+    `- Alt text: from the banner-alt front-matter field.`,
+  );
+  if (og && og.enabled !== false) {
+    out.push(`- OG companion: \`${String(og.src || og.src_pattern || '').replace(/^(\.\.\/)+/, '')}\``);
+  }
+  out.push('');
+
   return out;
 }
 
-// Writes the template prompt for a release that has none: review front matter and content filled
-// from the release, the instruction to draw the banner from the resolved style documents, the
-// front matter and the changelog, the render instructions, and every document inlined.
-// Never overwrites an existing prompt.
-function writeReleasePromptTemplate(repoRoot, version, { subtitle, highlights, releaseDocRel }) {
+// Writes the template prompt for a release that has none: YAML front matter filled from the
+// release, then a proper render prompt with FORMAT, STYLE, SCENE, TITLE, LETTERING, CHECKS,
+// AVOID, REFERENCE IMAGES and OUTPUT sections.  The changelog and style documents are named as
+// sources, not inlined.  Never overwrites an existing prompt.
+function writeReleasePromptTemplate(repoRoot, version, { subtitle, highlights, releaseDocRel, sceneFile }) {
   if (!isSafeSegment(version)) throw new Error(`not a usable version for a file name: ${version}`);
-  const { visuals, dir } = releasePromptDir(repoRoot);
+  const { dir } = releasePromptDir(repoRoot);
   const target = path.join(dir, `release-v${version}-banner-prompt.md`);
   if (safeExists(target)) return null;
-  // Only documents under the repository, this plugin or the project-visuals directory are
-  // inlined; any other configured document is named and left out.
-  const inlineRoots = [repoRoot, PLUGIN_ROOT, visuals].map(realPathOrNull).filter(Boolean);
-  const mayInline = (abs) => {
-    const real = realPathOrNull(abs);
-    return real !== null && inlineRoots.some((r) => isInside(r, real));
-  };
   // update-readme-images' own resolver: the layered config and every document it applies to the
   // release note (config, owning style docs, style guides, rules).
   const res = resolveTarget(repoRoot, releaseDocRel);
@@ -376,6 +440,7 @@ function writeReleasePromptTemplate(repoRoot, version, { subtitle, highlights, r
     ...(refs.style_guide_docs || []).map(docPath),
     ...(refs.rules_docs || []).map(docPath),
   ].filter((p) => typeof p === 'string' && p.length > 0);
+  const sceneText = sceneFile && safeExists(sceneFile) ? safeReadText(sceneFile) : null;
   const q = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
   const text = [
     '---',
@@ -391,32 +456,7 @@ function writeReleasePromptTemplate(repoRoot, version, { subtitle, highlights, r
     ...highlights.map((h) => `  - ${q(h)}`),
     '---',
     '',
-    `Release banner for v${version} (assets/images/releases/release-v${version}-banner.jpg, 16:9).`,
-    '',
-    'Use these style documents, each given in full under "Style documents" at the end of this file:',
-    ...(styleDocs.length ? Array.from(new Set(styleDocs)).map((d) => `- ${path.basename(d)}`) : ['- (none resolved; run update-readme-images --resolve on the release note)']),
-    '',
-    'and the information in the YAML front matter above, and any items from the changelog',
-    `(${releaseDocRel}, inlined below) that map to engaging, humorous or fun visual elements`,
-    'consistent with the style guide and the overall themes.',
-    '',
-    ...renderInstructions(res, version),
-    '## Changelog',
-    '',
-    String(safeReadText(path.join(repoRoot, ...releaseDocRel.split('/'))) || '').trim(),
-    '',
-    '## Style documents (inlined)',
-    '',
-    ...Array.from(new Set(styleDocs)).flatMap((d) => {
-      const abs = path.isAbsolute(d) ? d : path.join(repoRoot, ...d.split('/'));
-      if (safeExists(abs) && !mayInline(abs)) {
-        return [`### ${path.basename(d)}`, '', '(not inlined: outside the repository, the plugin and the project-visuals directory)', ''];
-      }
-      const body = safeReadText(abs);
-      const fence = /\.json$/i.test(d) ? ['```json', body === null ? '' : body.trim(), '```'] : [body === null ? '(not readable at generation time)' : body.trim()];
-      return [`### ${path.basename(d)}`, '', ...fence, '', `(end of ${path.basename(d)})`, ''];
-    }),
-    ''
+    ...buildPromptSections(res, version, { highlights, sceneText, styleDocs }),
   ].join('\n');
   atomicWrite(target, text);
   return target;
@@ -619,7 +659,7 @@ function main() {
   const skipWrite = Boolean(args['publish-only'] || (args['publish-github-release'] && safeExists(releaseDocAbs) && !args.write));
   if (!skipWrite) {
     atomicWrite(releaseDocAbs, md);
-    if (!promptFile) writeReleasePromptTemplate(repoRoot, versionRaw, { subtitle, highlights, releaseDocRel });
+    if (!promptFile) writeReleasePromptTemplate(repoRoot, versionRaw, { subtitle, highlights, releaseDocRel, sceneFile: typeof args['scene-file'] === 'string' ? args['scene-file'] : null });
   }
 
   let updateImagesResult = null;

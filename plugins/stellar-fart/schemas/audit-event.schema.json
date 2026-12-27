@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gnomatix.com/schemas/stellar-fart/audit-event.schema.json",
+  "title": "TranscriptionAuditEvent",
+  "description": "Append-only SHA-256 hash-chained evidentiary record of a detected dictation rewrite, truncation, context bleed, or redaction.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event_id",
+    "timestamp_utc",
+    "harness",
+    "conversation_id",
+    "profile_id",
+    "audio_evidence",
+    "submitted_text",
+    "verbatim_text",
+    "metrics",
+    "violation_classes",
+    "substitutions",
+    "gemma_verdict",
+    "reinjected",
+    "prev_record_sha256",
+    "record_sha256"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "event_id": { "type": "string", "pattern": "^VDG-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}$" },
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "harness": { "type": "string", "enum": ["antigravity", "claude", "codex", "webui", "cli"] },
+    "conversation_id": { "type": "string" },
+    "profile_id": { "type": "string" },
+    "audio_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["take_id", "wav_path", "sha256", "duration_sec", "speaker_cos", "asr_model", "asr_backend"],
+        "additionalProperties": false,
+        "properties": {
+          "take_id": { "type": "string" },
+          "wav_path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "duration_sec": { "type": "number", "minimum": 0 },
+          "speaker_cos": { "type": "number", "minimum": -1, "maximum": 1 },
+          "asr_model": { "type": "string" },
+          "asr_backend": { "type": "string" }
+        }
+      }
+    },
+    "submitted_text": { "type": "string" },
+    "verbatim_text": { "type": "string" },
+    "metrics": {
+      "type": "object",
+      "required": ["submitted_words", "verbatim_words", "deleted_words", "substituted_words", "inserted_words", "wer", "cer", "omission_ratio"],
+      "additionalProperties": false,
+      "properties": {
+        "submitted_words": { "type": "integer", "minimum": 0 },
+        "verbatim_words": { "type": "integer", "minimum": 0 },
+        "deleted_words": { "type": "integer", "minimum": 0 },
+        "substituted_words": { "type": "integer", "minimum": 0 },
+        "inserted_words": { "type": "integer", "minimum": 0 },
+        "wer": { "type": "number", "minimum": 0 },
+        "cer": { "type": "number", "minimum": 0 },
+        "omission_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "violation_classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "TRUNCATION_COLLAPSE",
+          "CONTEXT_BLEED",
+          "PROPER_NOUN_CORRUPTION",
+          "CENSORSHIP_REDACTION",
+          "LEXICAL_SUBSTITUTION"
+        ]
+      }
+    },
+    "substitutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["submitted_span", "verbatim_span", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "submitted_span": { "type": "string" },
+          "verbatim_span": { "type": "string" },
+          "kind": { "type": "string" }
+        }
+      }
+    },
+    "gemma_verdict": {
+      "type": "object",
+      "required": ["model", "invoked", "latency_ms", "tool_calls"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string" },
+        "invoked": { "type": "boolean" },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "error": { "type": "string" },
+        "tool_calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "arguments"],
+            "properties": {
+              "name": { "type": "string" },
+              "arguments": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "reinjected": { "type": "boolean" },
+    "prev_record_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "record_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}

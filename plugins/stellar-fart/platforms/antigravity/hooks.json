@@ -1,0 +1,12 @@
+{
+  "stellar-fart": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/bin/stellar-fart hook --harness agy",
+        "timeout": 15
+      }
+    ]
+  }
+}

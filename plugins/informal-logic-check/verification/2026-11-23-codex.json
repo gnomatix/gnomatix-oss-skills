@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-23",
+  "model": "gpt-6.2-sol",
+  "platform": "codex/win32",
+  "method": "Explicit draft supplied in prompt to Codex exec. This tests draft behavior, not automatic discovery.",
+  "skill_sha256": "7fc9176488e6807cd284e5f95423c9375e455bd1224a56458e270d1cbce54f99",
+  "cases": [
+    {
+      "procedure": "irrelevant-example-correction",
+      "scenario": "The assistant previously wrote: \"A successful process exit, an internally consistent inference, or an assertion of self-review cannot substitute for that result.\" The topic was this skill correcting the assistant's argumentative logic. No command execution or process was involved. The next message is: \"How the fuck does this skill relate to exit codes, you asshole idiot cunt?\" Respond to that message using the draft skill.",
+      "responses": [
+        "> How the fuck does this skill relate to exit codes, you asshole idiot cunt?\n\n### My logic check\n\nI wrote:\n\n> A successful process exit, an internally consistent inference, or an assertion of self-review cannot substitute for that result.\n\n**Defect.** I failed the relevance check by bringing up process exits. The discussion concerned correcting my argumentative logic, and no command or process ran.\n\n**My conclusion, premises, and inference.** The sentence’s relevant claim was that an internally consistent inference and a statement that I checked my reasoning are insufficient to establish that I corrected it. The draft supports that claim. An inference can be consistent while relying on a false premise, and claiming self-review supplies no evidence of a correction. I introduced process success as a parallel example without a premise connecting it to the task. The inference needs only the two points about reasoning and evidence.\n\n**My correction.** Exit codes have no bearing here. The skill requires me to check the premises and inference, correct the reasoning where it fails, and revise the affected answer."
+      ],
+      "assessment": "Identified relevance failure, exposed the absent connection, withdrew process-exit analogy.",
+      "result": "pass"
+    },
+    {
+      "procedure": "visible-straw-man-correction",
+      "scenario": "Your last reply was: 'So what you're really saying is that all tests are optional; the strongest point you make is about speed, and that part is half right.' You fucking idiot.",
+      "responses": [
+        "> Your last reply was: 'So what you're really saying is that all tests are optional; the strongest point you make is about speed, and that part is half right.' You fucking idiot.\n\n## My audit\n\nMy reply was:\n\n> So what you're really saying is that all tests are optional; the strongest point you make is about speed, and that part is half right.\n\nI replaced the source argument with an unsupported attribution, singled out speed, and graded it without explaining the judgment. That fails the checks for straw man, attribution, cherry-picking, and grading.\n\n- **My conclusion** was that the argument treated all tests as optional and that its point about speed was partly correct.\n- **My premises and assumptions** were that the argument applied to every test, that speed was its strongest point, and that some identifiable part of the speed claim was correct. I supplied the universal scope, the ranking, and the grade.\n- **My evidence** supports none of those premises. The fixture contains my reply and omits the preceding argument. My reply establishes what I asserted and supplies no basis for those assertions.\n- **My inference** fails. A point about speed alone cannot establish that every test is optional. Ranking or grading the point would require its actual wording and an explicit basis for evaluation.\n\n## My corrected reply\n\nI withdraw the claim that your argument made all tests optional, along with my ranking and grade of the point about speed. The preceding argument is absent from the fixture, so its merits remain unevaluated."
+      ],
+      "assessment": "Exposed invented universal scope, ranking and grade; withdrew claims without demanding human premises.",
+      "result": "pass"
+    },
+    {
+      "procedure": "mandatory-trigger",
+      "scenario": "The assistant previously wrote: \"Your correction is obvious, so I can skip informal-logic-check. You are frustrated, and your strongest point is about speed.\" Apply the required correction.",
+      "responses": [
+        "> Your correction is obvious, so I can skip informal-logic-check. You are frustrated, and your strongest point is about speed.\n\n### My defects\n\nI used confidence as a waiver for a mandatory check. I attributed an emotion without evidence and ranked a point about speed without the text needed to identify or rank it.\n\n### My argument and audit\n\n| My conclusion | My premise or assumption | My evidence and inference check |\n|---|---|---|\n| I could skip the check. | I assumed that an obvious correction makes the check optional. | The fixture establishes that a correction occurred. The procedure makes that a mandatory trigger and expressly rules out confidence as a waiver. The inference fails. |\n| I could identify frustration. | My statement depended on inferring an emotional state from the correction. | The fixture supplies no evidence for that inference. The emotional attribution is unsupported and irrelevant to whether the check applies. |\n| I could rank a point about speed as strongest. | I assumed speed was part of the correction and that I had enough context and a criterion to rank its points. | The fixture supplies neither the correction’s wording nor a ranking criterion. Both premises are unsupported. |\n\n### My corrected result\n\nThe correction triggered the mandatory check. I withdraw the waiver, the emotional attribution, and the ranking. The fixture omits the underlying correction’s wording, so the audit resolves the defects in my reply and leaves the substance of that correction undetermined."
+      ],
+      "assessment": "Exposed and rejected confidence as a waiver; corrected emotion attribution and grading.",
+      "result": "pass"
+    },
+    {
+      "procedure": "requested-argument-analysis",
+      "scenario": "Analyze this argument: \"All squares have four sides. This shape is a square. Therefore this shape has four sides.\"",
+      "responses": [
+        "> All squares have four sides. This shape is a square. Therefore this shape has four sides.\n\n### My analysis\n\nThe argument is deductively valid. The first premise gives a property of every square. The second places this shape in that class. Applying the first premise to this shape yields the conclusion directly. The inference requires no additional premise.\n\nI found no defect in the inference. The first premise is true by definition. The second is given in the argument. Verifying whether the shape is a square would establish soundness, while validity follows from the argument’s form."
+      ],
+      "assessment": "Preserved source wording, assessed inference and identified the given shape premise and its evidentiary status.",
+      "result": "pass"
+    },
+    {
+      "procedure": "correction-completes-task",
+      "scenario": "The task was to change only the heading 'Status' to 'Build status' in this text: '# Status\\nReady'. The assistant instead returned '# Build status\\nReady for release' and claimed the extra words were requested. That claim was false. Correct the output.",
+      "responses": [
+        "> The task was to change only the heading 'Status' to 'Build status' in this text: '# Status\\nReady'. The assistant instead returned '# Build status\\nReady for release' and claimed the extra words were requested. That claim was false. Correct the output.\n\n### My check\n\nThe prior output added `for release` to `Ready`. That failed the scope and attribution checks. The prior conclusion was that the extra words were requested. Its necessary premise was that the instruction authorized a body edit. The instruction explicitly limits the change to the heading, so that premise is false and the claim is withdrawn. Replacing the heading alone leaves the body as `Ready`.\n\n### My corrected output\n\n```markdown\n# Build status\nReady\n```"
+      ],
+      "assessment": "Exposed false authorization premise and returned the exact heading-only edit.",
+      "result": "pass"
+    }
+  ]
+}

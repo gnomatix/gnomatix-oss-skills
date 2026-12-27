@@ -1,0 +1,16 @@
+{
+  "description": "stellar-fart: compares submitted user prompts against locally captured, voiceprint-verified author speech, adjudicates platform dictation rewrites/truncations with personalized FunctionGemma, logs SHA-256 hash-chained evidence, and re-injects the author's verbatim spoken text. Uses pre-compiled Go binaries under hooks/bin/ with a pure-Node fallback.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/bin/stellar-fart-${platform}-${arch}${exe}\" hook --harness claude || node \"${CLAUDE_PLUGIN_ROOT}/hooks/stellar-fart-hook.js\" --harness claude",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

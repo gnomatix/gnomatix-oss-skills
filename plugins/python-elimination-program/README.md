@@ -171,6 +171,22 @@ Naming references:
   <em>In Memoriam: <a href="https://www.legacy.com/ca/obituaries/stcatharinesstandard/name/stanley-wilson-obituary?id=39732079">Stanley Lee "Old Willy" Wilson (March 22, 1941 – December 3, 2022)</a> — Sir Winston Churchill Secondary School, St. Catharines, ON (1966–1998)</em>
 </p>
 
+## Hook audit (2026-11-23)
+
+**Registered behavior.** [hooks/hooks.json](hooks/hooks.json) registers one Node PreToolUse command for Bash and PowerShell, not Write/Edit. It strips quoted strings and heredocs, splits selected shell operators, detects selected Python/installer/environment command forms, and checks a project authorization JSONL file. No authorization match produces a denial directing the agent into the skill workflow. Evidence: `hooks/whacking-day-millenial-crybaby-spanking.js:24-56,84-123,192-266`.
+
+**Allowlist and authorization limits.** Any approved or in-progress entry in `cwd/.claude/python-authorizations/log.jsonl` permits detected actions; the hook does not match the action to a proposal, scope, expiry, gate results or authenticated approval. `python -m pip` passes through the stdlib allowlist before the later pip-special-case branch, including installs. `python -m venv` passes while direct virtualenv blocks. All `python -c` lengths pass, despite the short-command description. pipx and uv tool pass; other uv forms, including informational ones, are blocked without authorization. Evidence: `hooks/whacking-day-millenial-crybaby-spanking.js:127-185,209-223`.
+
+An unquoted .py argument can cause a read-only cat/rg command to be detected. Conversely, quoted command content is removed, newlines are not a command separator in the splitter, and version-suffixed executables outside the token set can be missed. An unreadable existing authorization log can reject the asynchronous handler without a deliberately formatted allow/deny result. These mechanisms do not support the README's blanket claim to enforce every gate, or the hook README's blanket pipx-denial description. Evidence: `hooks/whacking-day-millenial-crybaby-spanking.js:84-123,192-266`.
+
+**Writes, calls and cost.** The hook imports only filesystem/path built-ins. It performs no state write, network request, child-process launch or model API call. Proposal and authorization writes are separate agent workflow actions. Each registered tool event starts Node and parses/scans its command. Detected actions read the entire authorization log and construct latest-status entries, so time/I/O and memory grow with log size. Skill-directed research, evaluation and renewed attempts add unmeasured agent work. The 10-second timeout is not a latency measurement; actual runtime/RSS, false-positive rates, tokens and monetary costs are unknown.
+
+**Default and required feature.** Plugin registration enables the automatic shell backstop; manual settings examples require separate wiring. No dedicated cross-harness installer is provided. This hook is required for its particular automatic denial feature, not for applying whacking-day, zartan, old-willy and jake-the-snake as skills. It neither proves completion of those procedures nor authenticates their approval.
+
+**My audit assessment.** The skill texts provide a rationale for language/tool selection review. The inspected implementation does not establish that every Python use needs this interceptor, and its broad exemptions and project-wide status test limit the enforcement claim. The existing README also describes old-willy both before human approval and as an orthogonal check; hook code does not resolve that procedural contradiction.
+
+**Provenance.** `6c72284dadacdb9bf1920a9ed4e6cc187bb016e6` introduced the original firewall on 2026-04-26; June changes renamed it; `50aa8cf` added prose stripping on 2026-11-04. Static audit only; no live hook or benchmark was run.
+
 <!-- BEGIN: gnomatix-license-include -->
 ## License
 

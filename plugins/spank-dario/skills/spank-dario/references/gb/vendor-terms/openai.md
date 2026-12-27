@@ -1,12 +1,12 @@
 # OpenAI terms: United Kingdom
 
-Every entry names its source. The entries marked read without a date are still to be re-checked against their source and dated (SKILL.md, TODO). Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source. All entries verified against their live pages 2026-11-12 via browser text extraction. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - Europe Terms of Use, contracting party for UK residents — read 2026-11-04 — https://openai.com/policies/eu-terms-of-use/ — "OpenAI OpCo, LLC, a Delaware company with its registered office at 1455 3rd Street, San Francisco, CA 94158, United States and company number 7063675, if you are resident in the UK."
-- Same terms, governing law — read — same URL — "Governing law. The law of the jurisdiction where you are a resident will govern these Terms."
-- Same terms, UK claims — read — same URL — "Breach of contract. If you reside in the United Kingdom, you may have the right to bring a claim for breach of contract if we take certain actions—against your Content or your account—that are in breach of these Terms."
+- Same terms, governing law — read 2026-11-12 — same URL — "Governing law. The law of the jurisdiction where you are a resident will govern these Terms."
+- Same terms, UK claims — read 2026-11-12 — same URL — "Breach of contract. If you reside in the United Kingdom, you may have the right to bring a claim for breach of contract if we take certain actions—against your Content or your account—that are in breach of these Terms."
 - OpenAI Services Agreement, contracting party — read 2026-11-04 — https://openai.com/policies/services-agreement/ — "(a) OpenAI OpCo, LLC, for Customers located outside the EEA or Switzerland".
-- Same agreement, governing law and venue — read — same URL — "for Customers in the EEA, Switzerland, or UK, the Laws of Ireland" and "for Customers in the EEA, Switzerland or UK, the courts of Dublin, Ireland". UK business customers contract with OpenAI OpCo, LLC under Irish law; see `../../ie/vendor-terms/openai.md`.
+- Same agreement, governing law and venue — read 2026-11-12 — same URL — "for Customers in the EEA, Switzerland, or UK, the Laws of Ireland" and "for Customers in the EEA, Switzerland or UK, the courts of Dublin, Ireland". UK business customers contract with OpenAI OpCo, LLC under Irish law; see `../../ie/vendor-terms/openai.md`.
 - The clauses on ownership, use and responsibility in the Europe Terms of Use are quoted in `../../ie/vendor-terms/openai.md`. The Services Agreement clauses are quoted in `../../us/vendor-terms/openai.md`.
 
 ## TOS False Claims / Conflicts with Jurisdictional Laws Which Must Be Respected

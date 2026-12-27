@@ -1,6 +1,6 @@
 # AWS terms: United Kingdom
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - AWS contracts with customers in the UK through Amazon Web Services EMEA SARL under Luxembourg law: see `../../lu/vendor-terms/aws.md`, whose EMEA countries list includes "United Kingdom (GB)".
 

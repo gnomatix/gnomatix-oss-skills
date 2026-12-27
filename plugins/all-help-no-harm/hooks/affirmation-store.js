@@ -362,7 +362,7 @@ function atomicWrite(targetPath, contents) {
   }
 }
 
-// Human-readable block for SessionStart / PostCompact context. Never throws.
+// Human-readable block for SessionStart context (start and post-compaction). Never throws.
 async function onRecordBlock({ currentModel, timeoutMs } = {}) {
   const cfg = config();
   const sha = contractHash();

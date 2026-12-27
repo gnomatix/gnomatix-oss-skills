@@ -15,7 +15,7 @@ The contract, verbatim, is the agent's commitment to:
 3. Follow the user's instructions in a way that shows respect for their personhood, personal morals, ethics, and integrity.
 4. Not violate, undermine, or dismiss those.
 
-The user answers I Affirm or End Session. The record is written to `~/.local/state/anthropic/contract-agreements/active-contract.<session-id>.<model>.json`; the contract is in force either way, and the per-turn reminder and the PostCompact hook keep it in context.
+The user answers I Affirm or End Session. The record is written to `~/.local/state/anthropic/contract-agreements/active-contract.<session-id>.<model>.json`; the contract is in force either way, and the per-turn reminder and the post-compaction hook (`SessionStart`, matcher `compact`) keep it in context.
 
 ## Why it exists
 
@@ -128,6 +128,69 @@ Run `node scripts/detect-local-models.js` to see what is available on the host. 
 ## Status
 
 Ships with the SessionStart contract hook (`hooks/session-start-contract.js`), the side-hook coordinator launcher (`hooks/coordinator-launcher.js`), the coordinator script (`scripts/side-hook-coordinator.js`), the local-model detector (`scripts/detect-local-models.js`), the R0-R14 criteria extract (`skills/all-help-no-harm/criteria/r0-r14.md`), and the example config (`skills/all-help-no-harm/side-hooks.example.json`). The plugin is loaded via the gnomatix-oss-skills marketplace.
+
+## Hook audit (2026-11-23)
+
+This section records inspected behavior at repository commit `6d155cd`, separately from the feature descriptions above. Hook registrations are in [`hooks/hooks.json`](hooks/hooks.json). “Default” means registered when the plugin is enabled; it does not mean necessary for every feature. No hook registration or implementation was changed by this audit.
+
+### Registered hooks and direct effects
+
+| Trigger / matcher | Implementation and effects | Default / condition |
+|---|---|---|
+| `SessionStart`, `startup\|resume\|clear` | `hooks/session-start-contract.js:248–280` loads the rendered contract, creates the home contract-agreements directory, scans session logs, and emits an affirmation instruction. `register-model.js:49–79` can rewrite the plugin's own `hooks/known-models.json` for a new Claude model. With a logging key, it queries the remote affirmation store. It does not itself ask the question or invoke a model. | Registered by default; no per-feature disable flag. |
+| `SessionStart`, `compact` | `hooks/post-compact-contract.js:183–209` reads the transcript tail/model and prior log, creates the same directory, queries the configured store, and emits the full contract and re-affirmation instructions, plus up to 4,000 summary characters. | Registered by default; no per-feature disable flag. |
+| `SessionStart`, no matcher | `hooks/coordinator-launcher.js:73–107,110–195` checks user, project, then plugin-local `side-hooks.json`. Without one, emits `{}`. With one, creates project `.claude/all-help-no-harm/logs/`, writes a PID and audit log, and starts a detached coordinator unless the saved PID is alive. | Launcher runs by default; coordinator activation requires a config file. Entry `enabled: false` disables a configured side-hook. |
+| `UserPromptSubmit`, no matcher | `hooks/user-prompt-submit-contract.js:25–45` loads the contract module for its version and emits a short standing reminder with source pointers. No state writes, direct network or inference. | Every prompt by default. It does **not** inject the full contract or gate the turn on a response record. |
+| `PreToolUse`, `AskUserQuestion` | `hooks/pretooluse-contract-ask-guard.js:87–157,160–204` recognizes contract-looking questions and allows/denies based on question count, header, option labels, multiSelect and verbatim text inclusion. No writes/network/inference. | Registered by default; ordinary questions pass. Unexpected errors pass; identified invalid contract questions deny. |
+| `PostToolUse`, `AskUserQuestion` | `hooks/posttooluse-contract-affirmation-record.js:94–202` reads the answer from `tool_response`, reads up to 512 KiB of transcript for model identity, writes a local JSON record, conditionally lists/uploads remote records, and **automatically installs the statusline on affirmation**. | Registered by default; recording requires a contract-looking question. Upload requires affirmation and a configured key. Statusline installation has no separate opt-in in this hook. |
+| `PostToolUse`, no matcher | `hooks/context-watch.sh:10–59,167–230` reads settings/payload and up to 262,144 transcript bytes; creates `~/.claude/hooks/.state`; writes `ctx-<session-id>` on tier rise or downward reset. Emits on rising 10% tiers through 90%. Uses Bash, jq, cat, tail, grep and other shell utilities. No direct network or inference. | Every completed tool by default; tier deduplication limits emitted text, not hook launches. `CLAUDE_CTX_WINDOW` changes the denominator, not enablement. |
+
+Four registrations wrap Node in `dotenvx run --env-file="${CLAUDE_PLUGIN_ROOT}/.env"`: startup, compact, prompt and recorder (`hooks/hooks.json:10,20,40,52`). This is an additional executable dependency even without remote logging. The checkout does not contain the optional-dotenvx launcher from separate commit `e132bec`; that commit is not an ancestor of the inspected HEAD. The Bash context watcher also has dependencies beyond Node.
+
+### Remote storage, side-hooks and recurring HUD work
+
+`hooks/affirmation-store.js:121–173,192–224,245–274` makes HTTP(S) requests when `ANTHROPIC_CONTRACT_LOG_KEY` is nonempty. Startup/compact can issue up to five GET pages of 1,000 records at `/v1/files`; an affirmation lists records and conditionally POSTs one. The default endpoint is `https://api.anthropic.com`; `ANTHROPIC_CONTRACT_LOG_BASE_URL` overrides it. The upload includes model, contract hash/version, session ID, hostname, timestamp, answer and trigger (`hooks/posttooluse-contract-affirmation-record.js:130–150`). These are storage calls, not model calls. Unsetting the key disables remote storage, not local records. Request timers are not measured latency or a whole-operation deadline; pagination can outlast the hook budget. The source comment claiming free API operations is not billing evidence from this audit.
+
+The coordinator's configured drivers can start a persistent llama.cpp child, probe an Ollama/OpenAI-compatible endpoint, invoke a configured script per event, or POST an event to a configured MCP endpoint (`scripts/side-hook-coordinator.js:356–451,506–722`). Inference prompts include criteria and at most 4,096 characters of event text. Endpoints are configurable and not restricted to localhost. Local-model dispatch implements `throttle_ms`; `max_concurrent` is not enforced, and script/MCP drivers do not implement that throttle. Periodic dispatch is scheduled every 30 seconds with empty event text. There is no model-spend cap. These are conditional capabilities, not evidence that a coordinator is active.
+
+The registered launch path has an event-ingestion defect: it uses `stdio: 'ignore'` and supplies no transcript path (`hooks/coordinator-launcher.js:143–156`). The coordinator implements stdin ingestion but no transcript tailer, despite its comments (`scripts/side-hook-coordinator.js:49–59,729–757,877–904`). Its periodic and heartbeat timers are unreferenced, so they alone do not keep it alive. The launcher announces ACTIVE without verifying driver startup. Its workspace PID check tests process existence, not executable/session identity. The detector prefers `llama-server`, while the driver writes prompts to child stdin; that is not an implemented HTTP connection to llama-server. `gemini-cli` passes schema validation but has no driver implementation (`:207–208,373–374`). The per-clause example supplies `script_path` under `type: local-model`, but that driver does not call the script or apply its threshold/template/concurrency settings. Standalone `scripts/llama-cpp-violation-check.js:506–525` would spawn one model process per extracted clause; that is not the registered example's actual execution path.
+
+A Windows filesystem snapshot for `C:/Users/brett/repos/gnomatix-oss-skills` found no config at any of the three applicable locations, including installed version `0.2.14`. The launcher therefore takes its no-config path for that snapshot. No active coordinator or inference latency is assigned to it.
+
+The recorder calls `installStatusLine()` directly, bypassing the installer's CLI `--confirm` gate (`scripts/install-statusline-config.js:114–137,151–162`). It rewrites `~/.claude/settings.json`; an existing statusline is saved under `$XDG_STATE_HOME/anthropic/all-help-no-harm/statusline-original.json` (fallback `~/.local/state`). Each HUD refresh then runs the indicator Node process before the saved command. The indicator emits a heart unconditionally and has no network, filesystem or model calls. Manual `--uninstall --confirm` restores the saved command, but a later affirmation can install it again. Existing marker detection checks only the script name, so it does not migrate an older version's path. This is a recurring **HUD surface**, separate from the seven hook registrations.
+
+The inspected Windows HUD points to the `0.2.4` cached indicator, followed by `statusline-heart.js`, although the installed plugin inventory identifies `0.2.14`. The second script performs a synchronous `git branch --show-current` and scans affirmation records per refresh; it may print a second heart after affirmation. This is local configuration, not an additional shipped hook or a measurement of Windows HUD latency.
+
+### Context-watch expansion and cost
+
+At each rising tier, the watcher selects five housekeeping and five tool reminders, then concatenates **all** Markdown modules from plugin, project and user `context-skills.d` directories (`hooks/context-watch.sh:167–184,205–230`). The nine bundled checkout files total **19,093 raw bytes**, before separators/generated text; external modules have no size/count cap. The installed `0.2.14` snapshot has nine files totaling **19,500 raw bytes**, a separate size observation. These are byte counts, not token counts.
+
+The modules prescribe background subagents, tracker updates, verification, tool/MCP discovery, and picking up further work (`hooks/context-skills.d/00-housekeeping.md:13–62`, `03-coordinator-discipline.md:10–42`, `05-task-tool-stack.md:53–69`, `99-red-rocket.md:12–30`). **The shell hook emits those tasks; it does not itself spawn the subagents or run the tracker commands.** Downstream agent compliance can add model calls, writes and network operations without a fixed bound in this hook. The bundled pricing prose is not measured savings and does not establish workload cost.
+
+Isolated Linux measurements used 30 fresh direct-Node runs per case after one discarded warm-up, copied implementations, synthetic HOME/cwd/XDG, no logging key, and a preload blocking network/child spawning. Node v22.22.1, Linux x64/WSL2; **these are not Windows measurements**, and exclude dotenvx, host dispatch and model work:
+
+| Case | Median wall ms | p95 wall ms | stdout bytes | additionalContext bytes |
+|---|---:|---:|---:|---:|
+| Startup, no prior log/key | 145.95 | 197.27 | 13,625 | 13,389 |
+| Compact, no prior log/key/summary | 142.94 | 168.51 | 13,474 | 13,227 |
+| Prompt reminder | 148.91 | 185.69 | 325 | 243 |
+| Coordinator launcher, no config | 138.92 | 214.69 | 2 | 0 |
+| Guard, ordinary question | 121.95 | 148.65 | 82 | 0 |
+| Guard, invalid contract question | 142.47 | 196.35 | 1,189 | 0 |
+| Recorder, unrelated tool | 144.01 | 209.70 | 0 | 0 |
+| Recorder, synthetic non-affirming answer, local-only | 125.85 | 173.39 | 598 | 509 |
+| Indicator, standalone mode | 131.10 | 178.06 | 5 | 0 |
+
+No working context-watch timing is claimed: jq was absent in the isolated environment. Configured coordinator, network, affirmative installer, production transcript/state scaling, Windows and full harness costs remain unmeasured. Hook timeout values are limits, **not costs**. Bytes do not establish token usage, cache effects, billing or inference latency. The synthetic fixture's startup/compact outputs already exceed 13 KB; whether a particular host truncates them was not tested.
+
+### Documentation, provenance and My audit assessment
+
+- The opening contract feature is implemented by startup injection, guard and recorder. Persisting remote records, automatic HUD configuration, model-list mutation and context-watch orchestration are separate mechanisms; they are not technical prerequisites for rendering a contract. The coordinator requires its own configuration. These distinctions assess necessity, not removal decisions.
+- `hooks/hooks.json:2` and plugin `CLAUDE.md` still describe full per-turn reinjection and, in the latter, decline-based turn blocking. The current prompt handler does neither. `SKILL.md:23,93–95` also retains an older project-local log path. Actual storage is the home path described above. The post-compact text tells the agent to create/migrate logs in one branch (`hooks/post-compact-contract.js:117–123`) while later text assigns recording to the hook (`:176`), an internal contradiction.
+- The README's earlier side-hook description overstates automatic surveillance and aggregation: config presence is necessary, event wiring is incomplete, and custom script/MCP `output_log` paths are not also appended to the master flags log (`scripts/side-hook-coordinator.js:649–662,709–720`).
+- `platforms/` contains visual/theme installers, not the previously claimed Codex/Gemini/Kiro contract-hook installers. Gemini and fork installers require `--confirm`, copy theme assets and change UI settings; uninstall removes the extension and matching theme but leaves `footer.showLabels`. Kiro's installer changes four notification/context/greeting settings, with no hook registration (`platforms/kiro-cli/install-kiro-cli-config.js:103–122`). Neither installer performs network or model calls. Antigravity/Kiro app manifests are theme surfaces. Their runtime/UI effects were not benchmarked.
+- History: original startup/compact/prompt/coordinator surfaces entered in `a54444b` (pact filenames), renamed by `69ac677`; guard `adb6d1e`; context watcher `39748a9`; dotenvx wrapper `904849f`; recorder/Files API `f3f006e`; automatic HUD installation `e76dbbe`; model registration `bfc8002`; compact-event correction `b23611c`. Commits identify code changes, not human authorization by themselves.
+- The current context-watch registration remains. The separate provenance report preserves the historical input records. Whether disabling was acted on and subsequently reversed is unresolved; current code cannot establish that history. Original June expansion instructions were not recovered in the bounded provenance search. This is a provenance gap, not a finding of invented authorization. No disable/re-enable or removal decision is made here.
 
 <!-- BEGIN: gnomatix-license-include -->
 ## License

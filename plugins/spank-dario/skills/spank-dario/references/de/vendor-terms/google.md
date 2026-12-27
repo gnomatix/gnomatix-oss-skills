@@ -1,6 +1,6 @@
 # Google terms: Germany
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - As an EEA resident, the user contracts under the EEA, Swiss and UK terms: see `../../ie/vendor-terms/google.md` for the contracting party and governing law.
 

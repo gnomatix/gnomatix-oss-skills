@@ -1,0 +1,16 @@
+{
+  "description": "pony hooks — one UserPromptSubmit hook. When the HUD is on (/pony #hud), it injects the instruction to end the reply with the HUD footer; when the HUD is off it prints nothing.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hud.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

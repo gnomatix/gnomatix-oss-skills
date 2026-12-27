@@ -1,7 +1,7 @@
 {
   "name": "dont-be-hitler",
-  "version": "0.1.7",
-  "description": "The user's prose is their art: the agent never censors, sanitises, nags or tone-polices the user's words, quotes them verbatim, and uses the user's literal-translation dictionary in its own voice instead.",
+  "version": "0.1.9",
+  "description": "Preserves clarity and fidelity of authorial intent: the agent never censors, sanitises, nags, tone-polices, or rewrites deliberate prose, scientific shorthand, or satire, distinguishes authored deliverables from private debugging chat (no weaponized verbatim lifting), and uses the user's literal-translation dictionary silently in its own voice.",
   "author": {
     "name": "Brett Whitty",
     "email": "brett@gnomatix.com"

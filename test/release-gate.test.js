@@ -171,7 +171,19 @@ test('buildReleaseTree holds back net-new PENDING plugins, pins PENDING edits on
   writePluginInRepo(repoDir, {
     name: 'steady-plugin',
     version: '0.1.1',
-    vvExtra: 'authority: Brett Whitty\nreview_status: APPROVED\napproved_versions:\n  - 0.1.*',
+    vvExtra: [
+      'authority: Brett Whitty',
+      'review_status: APPROVED',
+      'approved_versions:',
+      '  - 0.1.*',
+      'complements:',
+      '  - plugin: wip-plugin',
+      '    when_installed: Works with wip-plugin when present',
+      '    when_absent: Works standalone',
+      '  - plugin: pinned-plugin',
+      '    when_installed: Works with pinned-plugin when present',
+      '    when_absent: Works standalone',
+    ].join('\n'),
   });
   writePluginInRepo(repoDir, {
     name: 'pinned-plugin',
@@ -268,6 +280,10 @@ test('buildReleaseTree holds back net-new PENDING plugins, pins PENDING edits on
   const snapReadme = git(repoDir, ['show', `${result.treeSha}:README.md`]);
   assert.equal(snapReadme.includes('wip-plugin'), false);
   assert.equal(snapReadme.includes('Pinned 0.2.5 approved.'), true);
+
+  const snapSteadyVv = git(repoDir, ['show', `${result.treeSha}:plugins/steady-plugin/VV.md`]);
+  assert.equal(snapSteadyVv.includes('plugin: wip-plugin'), false, 'excluded complement must be pruned from public VV.md');
+  assert.equal(snapSteadyVv.includes('plugin: pinned-plugin'), true, 'released complement must be preserved in public VV.md');
 });
 
 test('buildReleaseTree and auditMarketplace hard-block removal of any previously released plugin', (t) => {

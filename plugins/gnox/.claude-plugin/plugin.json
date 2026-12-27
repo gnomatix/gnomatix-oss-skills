@@ -1,7 +1,7 @@
 {
   "name": "gnox",
-  "version": "0.1.22",
-  "description": "One namespace for every skill in the gnomatix-oss-skills marketplace (/gnox:<plugin> and /gnox:<plugin>:<skill>), plus session-start and post-compact hooks that establish the GNOMATIX Namespacing Convention (workspace_root:subdir:... hierarchical scoping, [NS]{@target} CLI-safe callouts, and «term» [CURIE] grounding) across the user's working session.",
+  "version": "0.1.28",
+  "description": "One namespace for every skill in the gnomatix-oss-skills marketplace (/gnox:<plugin> and /gnox:<plugin>:<skill>), plus a session-start hook (which also fires after a compaction) that establishes the GNOMATIX Namespacing Convention (workspace_root:subdir:... hierarchical scoping, [NS]{@target} CLI-safe callouts, and «term» [CURIE] grounding) across the user's working session.",
   "author": {
     "name": "Brett Whitty",
     "email": "brett@gnomatix.com"

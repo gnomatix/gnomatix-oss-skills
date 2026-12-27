@@ -1,6 +1,6 @@
 # Anthropic terms: Ireland (EEA, Switzerland and UK customers)
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 The entries dated 2026-11-11 were checked on that date against the Commercial Terms kept unmodified in `../sources/vendor-terms/anthropic-commercial-terms.html`; no clause had changed.
 

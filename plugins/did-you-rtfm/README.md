@@ -222,6 +222,20 @@ plugins/did-you-rtfm/
     └── did-you-rtfm-user-reviewed-trigger-confirmation.js
 ```
 
+## Hook audit (2026-11-23)
+
+**Registered behavior.** [hooks/hooks.json](hooks/hooks.json) registers Stop and SubagentStop plus PreToolUse for Bash **and PowerShell**. Each invokes Node. Stop reads the entire transcript, searches backward for an assistant text array, and applies six phrase patterns. A match blocks stopping and emits instructions to ask a confirmation question, collect a false-positive record, and apply the skill. The hook itself neither calls the question tool nor writes the proposed record. It skips an already-active stop hook. Evidence: `hooks/did-you-rtfm-stop.js:19-32,42-98,100-132`.
+
+PreToolUse strips quoted strings and heredocs, checks nine bypass/TTY pattern entries, and returns permission decision **ask**, not deny. It does not inspect prior authorization. Quoted executable content can disappear from inspection. Stop does not exclude quotations or code, accept `last_assistant_message`, or select `agent_transcript_path`; the registered SubagentStop path can therefore inspect the parent transcript rather than the completed subagent reply. Evidence: `hooks/did-you-rtfm-user-reviewed-trigger-confirmation.js:17-71,92-111`; `hooks/did-you-rtfm-stop.js:42-65`. The earlier Bash-only table and hook documentation describing denial are incomplete or inconsistent with this implementation.
+
+**Writes, network and cost.** Both scripts use local computation; the Stop dependency is Node's filesystem API. Neither launches another process, contacts a network service, or calls a model API. Stop has transcript-size read/allocation cost plus reply scanning; PreToolUse has command-size parsing/regex cost. Node startup occurs per matching event. Blocking and permission questions can cause further model turns and human interaction; their frequency, tokens and monetary cost are unmeasured. The 10-second registration timeouts are limits, not measured costs. False-positive logging is requested of the agent and is a separate potential write.
+
+**Default and required feature.** Plugin registration enables these automatic checks. Removing registration removes automatic phrase/bypass interception; it does not prevent the standalone documentation-investigation skill. No dedicated cross-harness installer is provided here; the settings example requires manual integration, and skill syncing does not prove hook installation on another host.
+
+**My audit assessment.** The README supplies a provisional corpus rationale for phrase selection, but that does not establish the necessity or precision of a confirmation on every match. Lexical matches do not prove a live pivot or unauthorized command. Automatic interception depends on the hooks; the core investigation procedure does not.
+
+**Provenance.** `fd2556cf2feb615f5e66d55bcf6b403827e8d92d` introduced the hook implementations (2026-04-28); `a54444b` added the Stop “Step 0” collection instructions; `66cbaba` changed the tool decision to ask; `14f5765` added quote stripping. These establish implementation history, not authorization. Static audit only; no live execution or benchmark was performed.
+
 <!-- BEGIN: gnomatix-license-include -->
 ## License
 

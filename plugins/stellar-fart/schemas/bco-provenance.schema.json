@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gnomatix.com/schemas/stellar-fart/bco-provenance.schema.json",
+  "title": "StellarFartBCO",
+  "description": "IEEE 2791-2020 BioCompute Object (BCO) provenance envelope for exported dictation-integrity evidentiary dossiers.",
+  "type": "object",
+  "required": [
+    "object_id",
+    "spec_version",
+    "etag",
+    "provenance_domain",
+    "usability_domain",
+    "description_domain",
+    "execution_domain",
+    "parametric_domain",
+    "io_domain",
+    "error_domain"
+  ],
+  "properties": {
+    "object_id": { "type": "string" },
+    "spec_version": { "type": "string", "const": "https://w3id.org/ieee/ieee-2791-schema/2791object.json" },
+    "etag": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "provenance_domain": { "type": "object" },
+    "usability_domain": { "type": "array", "items": { "type": "string" } },
+    "description_domain": { "type": "object" },
+    "execution_domain": { "type": "object" },
+    "parametric_domain": { "type": "array", "items": { "type": "object" } },
+    "io_domain": { "type": "object" },
+    "error_domain": { "type": "object" }
+  }
+}

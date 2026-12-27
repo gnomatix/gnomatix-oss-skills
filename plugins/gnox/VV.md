@@ -7,7 +7,7 @@ requirements:
   - kind: command
     name: node
     why: >-
-      runs the command router generator and the SessionStart/PostCompact GNOMATIX namespacing and
+      runs the command router generator and the SessionStart GNOMATIX namespacing and
       topology hook
     install: mise use -g node@22
     optional: false
@@ -57,7 +57,7 @@ procedures:
   - id: session-namespace-hook
     summary: >-
       hooks/session-namespace.js emits valid GNOMATIX Namespacing Convention and Active Marketplace
-      Topology context (both dovetailed and standalone modes) on SessionStart and PostCompact with
+      Topology context (both dovetailed and standalone modes) on SessionStart (including source "compact") with
       zero child_process usage
     steps: |
       From the repository root run node plugins/gnox/test/run.js. Pass when every check prints
@@ -137,4 +137,4 @@ results:
 
 Two procedures:
 - `router-in-sync`: the generated `/gnox:<plugin>` commands match the marketplace, checked by `scripts/build-commands.js --check`.
-- `session-namespace-hook`: `hooks/session-namespace.js` injects the GNOMATIX Namespacing Convention and Active Marketplace Topology (both complementary-dovetailed and standalone modes) on `SessionStart` and `PostCompact`, and `skills/gnox/SKILL.md` provides the cross-platform equivalent, checked by `node plugins/gnox/test/run.js`.
+- `session-namespace-hook`: `hooks/session-namespace.js` injects the GNOMATIX Namespacing Convention and Active Marketplace Topology (both complementary-dovetailed and standalone modes) on `SessionStart` (every source, including `compact` after a compaction), and `skills/gnox/SKILL.md` provides the cross-platform equivalent, checked by `node plugins/gnox/test/run.js`.

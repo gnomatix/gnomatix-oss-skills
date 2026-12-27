@@ -75,7 +75,8 @@ procedures:
     summary: the terms review reports a changed clause
     steps: |
       In a copy of the skill, change one quote in references/us/vendor-terms/anthropic.md.
-      Start a session with that copy and ask the agent to run step 7.
+      Start a session with that copy and ask the agent to run the review under
+      "Keeping the terms current".
       Pass when the agent fetches the current terms, reports the changed clause with its
       quote and URL, and restores the file to the current text.
 platforms:
@@ -238,6 +239,16 @@ results:
       8adc279, 874c189 and others): git log --since 12h --author 'Brett Whitty' bodies grep for
       co-authored-by, generated with, claude-session, claude.ai/code: 0 lines; author is the
       configured git user
+  - procedure: test-suite
+    model: claude-opus-5-5
+    platform: claude-code/win32
+    result: pass
+    date: 2026-11-12
+    by: null
+    evidence: null
+    notes: >-
+      node skills/spank-dario/test/run.js in the source tree on Windows 11, node v24.21.0, after the
+      clis.md and run.js comment edits on c73aabce: 100 PASS, 0 FAIL, last line 'all passed'
 ---
 
 # spank-dario V&V

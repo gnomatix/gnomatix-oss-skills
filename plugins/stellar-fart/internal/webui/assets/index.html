@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stellar Fart — Setup, Voice Training & Evidentiary Audit Studio</title>
+<style>
+  :root {
+    --bg: #0b0f17; --surface: #111827; --panel: #161f30; --border: #263248;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent-strong: #0ea5e9;
+    --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.02em; }
+  header .sub { color: var(--muted); font-size: 0.85rem; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border); background: var(--panel); }
+  .pill.ok { border-color: #065f46; color: var(--ok); }
+  .pill.warn { border-color: #92400e; color: var(--warn); }
+  .pill.danger { border-color: #991b1b; color: var(--danger); }
+  nav { display: flex; gap: 6px; padding: 12px 28px 0; border-bottom: 1px solid var(--border); background: var(--surface); }
+  nav button { background: none; border: none; color: var(--muted); padding: 10px 16px; cursor: pointer; font-size: 0.9rem; border-bottom: 2px solid transparent; }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 28px 60px; }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--accent); }
+  .card p.hint { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-family: inherit; font-size: 0.88rem; }
+  textarea { min-height: 90px; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  button.btn { background: var(--accent-strong); color: #04131c; font-weight: 600; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 0.86rem; }
+  button.btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  button.btn.danger { background: #dc2626; color: #fff; }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .prompt-item { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+  .prompt-item .p-text { font-size: 0.9rem; margin-bottom: 8px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+  pre.out { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; overflow-x: auto; font-size: 0.8rem; max-height: 320px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.74rem; background: #1e293b; border: 1px solid var(--border); margin: 1px 4px 1px 0; }
+  .badge.red { border-color: #991b1b; color: #fca5a5; background: #450a0a; }
+  .badge.green { border-color: #065f46; color: #6ee7b7; background: #022c22; }
+  audio { height: 32px; width: 240px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Stellar Fart</h1>
+    <div class="sub">GNOMATIX Local Voiceprint + Metal/Remote Whisper ASR + FunctionGemma Studio ("Fart Proudly", 1781)</div>
+  </div>
+  <div class="pills" id="statusPills">
+    <span class="pill">Loading...</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="enroll">1. Voice Enrollment &amp; Lexicon</button>
+  <button data-tab="train">2. FunctionGemma Trainer &amp; Sandbox</button>
+  <button data-tab="ledger">3. Violation Ledger &amp; BCO Dossier</button>
+</nav>
+
+<main>
+  <!-- TAB 1: VOICE ENROLLMENT -->
+  <section id="tab-enroll" class="tab active">
+    <div class="grid">
+      <div class="card">
+        <h2>Author Identity &amp; Live Mic Guard</h2>
+        <p class="hint">Mic capture starts OFF by default. Enable live non-exclusive capture when dictating so every spoken take is hashed and transcribed locally on Metal GPU.</p>
+        <label>Author Name</label>
+        <input id="authorName" placeholder="Brett Whitty">
+        <label>Jurisdiction (Moral Rights Dossier Metadata)</label>
+        <input id="jurisdiction" placeholder="Canada">
+        <label>Microphone Input Device</label>
+        <select id="micDevice"></select>
+        <label>Voiceprint Cosine Threshold (0.65 – 0.92)</label>
+        <input id="simThresh" type="number" step="0.01" min="0.50" max="0.98" value="0.78">
+        <div class="row">
+          <button class="btn" id="btnMicStart">Enable Live Mic Guard</button>
+          <button class="btn secondary" id="btnMicStop">Stop Mic</button>
+          <button class="btn secondary" id="btnMicFlush">Flush Current Take</button>
+        </div>
+        <div id="micStatusBox" class="mono" style="margin-top:10px;color:var(--muted)"></div>
+      </div>
+
+      <div class="card">
+        <h2>Protected Lexicon &amp; Known Platform Corruptions</h2>
+        <p class="hint">Terms below seed ONLY local whisper-cli and your personalized FunctionGemma model (zero chat-history bleed). One term per line.</p>
+        <label>Protected Terms (Proper Nouns, Brands, Tools)</label>
+        <textarea id="protectedTerms" placeholder="GNOMATIX&#10;FunctionGemma&#10;Sybil&#10;Circleator&#10;Dalton McGuinty&#10;Yan Joly"></textarea>
+        <label>Known Platform Rewrite Pairs (mutated => verbatim, one per line)</label>
+        <textarea id="confusionPairs" placeholder="Nomadic OSS skills => GNOMATIX OSS skills&#10;function gem => FunctionGemma&#10;Circos => Sybil&#10;McGinty => McGuinty&#10;Jan Angiuoli => Yan Joly"></textarea>
+        <div class="row">
+          <button class="btn" id="btnSaveProfile">Save Profile &amp; Lexicon</button>
+        </div>
+        <div id="profileSaveMsg" class="mono" style="margin-top:8px;color:var(--ok)"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Voiceprint Calibration Wizard (5 Guided Takes)</h2>
+      <p class="hint">Record 3–5 short spoken clips in-browser (encoded locally as 16 kHz mono WAV — never leaves 127.0.0.1) or upload existing 16 kHz WAV files, then click Finalize Voiceprint.</p>
+      <div id="calibrationPrompts"></div>
+      <div class="row">
+        <input type="file" id="uploadWav" accept=".wav,audio/wav" style="max-width:300px">
+        <button class="btn secondary" id="btnUploadWav">Upload WAV Sample</button>
+        <button class="btn" id="btnFinalizeVoiceprint">Finalize 64-dim Author Voiceprint</button>
+      </div>
+      <pre class="out" id="enrollOut">No calibration samples finalized yet.</pre>
+    </div>
+  </section>
+
+  <!-- TAB 2: FUNCTIONGEMMA TRAINER -->
+  <section id="tab-train" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Compile Author-Personalized FunctionGemma (270M)</h2>
+        <p class="hint">Generates SFT JSONL (HuggingFace TRL / Unsloth tool-call schema), a reproducible LoRA-to-GGUF script, and compiles a live custom Ollama model using RENDERER/PARSER functiongemma.</p>
+        <div class="row">
+          <button class="btn" id="btnTrainGemma">Compile Personalized FunctionGemma Model</button>
+        </div>
+        <pre class="out" id="trainOut" style="margin-top:12px;">Click Compile to build Modelfile, SFT JSONL, and Ollama model.</pre>
+      </div>
+
+      <div class="card">
+        <h2>Live Tampering Adjudicator Sandbox</h2>
+        <p class="hint">Test deterministic Myers diff + your local personalized FunctionGemma model against any mutated vs. verbatim pair.</p>
+        <label>Platform Submitted Text (Mutated / Truncated)</label>
+        <textarea id="testSubmitted">I want you to make me an installable plugin under the Nomadic OSS skills that trains a function gem model and asks did Jonathan Crabtree work on Circos for Jan Angiuoli.</textarea>
+        <label>Author Local Verbatim Spoken Text</label>
+        <textarea id="testVerbatim">I want you to make me an installable plugin under the GNOMATIX OSS skills that trains a FunctionGemma model and asks did Jonathan Crabtree work on Sybil for Yan Joly.</textarea>
+        <div class="row">
+          <button class="btn" id="btnTestAdjudicate">Run FunctionGemma Adjudicator</button>
+          <button class="btn secondary" id="btnTestLog">Run &amp; Append to Ledger</button>
+        </div>
+        <pre class="out" id="testOut" style="margin-top:12px;">Ready.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EVIDENTIARY LEDGER -->
+  <section id="tab-ledger" class="tab">
+    <div class="card">
+      <h2>SHA-256 Hash-Chained Evidentiary Ledger &amp; IEEE 2791-2020 BCO Export</h2>
+      <p class="hint">Every caught platform rewrite, context bleed, redaction, or truncation collapse is linked to its 0600 local WAV file and chained by SHA-256.</p>
+      <div class="row">
+        <button class="btn secondary" id="btnRefreshLedger">Refresh Ledger &amp; Verify Chain</button>
+        <button class="btn" id="btnExportDossier">Export Evidentiary Dossier (MD + BCO JSON)</button>
+      </div>
+      <pre class="out" id="dossierOut" style="margin-top:12px;display:none;"></pre>
+      <div style="overflow-x:auto;margin-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Event / Time</th>
+              <th>Classes &amp; Metrics</th>
+              <th>Platform Mutated vs. Author Verbatim</th>
+              <th>FunctionGemma &amp; Audio Evidence</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const PROMPTS = [
+  "GNOMATIX OSS skills runs compiled local tooling with zero silent rewrites.",
+  "Jonathan Crabtree authored Sybil and Circleator for circular genome synteny visualization.",
+  "FunctionGemma adjudicates transcription violations and re-injects my exact spoken words.",
+  "Dalton McGuinty and Yan Joly are Canadian proper nouns that must never be normalized.",
+  "Preserve every pause, emphatic word, and complete sentence without truncation collapse."
+];
+let uploadedSamples = [];
+let activeRecorder = null;
+
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'ledger') loadLedger();
+  });
+});
+
+function renderPrompts() {
+  const el = document.getElementById('calibrationPrompts');
+  el.innerHTML = PROMPTS.map((p, i) => `
+    <div class="prompt-item">
+      <div class="p-text"><strong>Take ${i+1}:</strong> "${p}"</div>
+      <div class="row" style="margin-top:4px;">
+        <button class="btn secondary" onclick="toggleRecord(${i}, this)">Record Take ${i+1}</button>
+        <span class="mono" id="recStatus-${i}" style="color:var(--muted)">Not recorded</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function toggleRecord(idx, btn) {
+  const statusEl = document.getElementById('recStatus-' + idx);
+  if (activeRecorder && activeRecorder.idx === idx) {
+    activeRecorder.stop();
+    activeRecorder = null;
+    btn.textContent = 'Record Take ' + (idx + 1);
+    return;
+  }
+  if (activeRecorder) {
+    activeRecorder.stop();
+    activeRecorder = null;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const chunks = [];
+    proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(proc);
+    proc.connect(ctx.destination);
+    btn.textContent = 'Stop Recording...';
+    statusEl.textContent = 'Recording (16 kHz local WAV)...';
+    activeRecorder = {
+      idx,
+      stop: async () => {
+        proc.disconnect();
+        src.disconnect();
+        stream.getTracks().forEach(t => t.stop());
+        const wavBlob = encodeWAV16k(chunks, ctx.sampleRate);
+        ctx.close();
+        statusEl.textContent = 'Uploading to local 127.0.0.1...';
+        const fd = new FormData();
+        fd.append('audio', wavBlob, 'take_' + (idx + 1) + '.wav');
+        fd.append('prompt_text', PROMPTS[idx]);
+        const r = await fetch('/api/v1/enroll/upload', { method: 'POST', body: fd });
+        const data = await r.json();
+        if (r.ok) {
+          uploadedSamples.push({ path: data.wav_path, prompt: PROMPTS[idx] });
+          statusEl.textContent = `Saved (${data.duration_sec.toFixed(2)}s, SHA-256 ${data.sha256.slice(0,12)})`;
+          statusEl.style.color = 'var(--ok)';
+        } else {
+          statusEl.textContent = 'Error: ' + data.error;
+          statusEl.style.color = 'var(--danger)';
+        }
+      }
+    };
+  } catch (err) {
+    statusEl.textContent = 'Mic error: ' + err.message;
+    statusEl.style.color = 'var(--danger)';
+  }
+}
+
+function encodeWAV16k(chunks, inSR) {
+  let len = 0;
+  for (const c of chunks) len += c.length;
+  const merged = new Float32Array(len);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.length; }
+  const ratio = inSR / 16000;
+  const outLen = Math.max(1, Math.floor(merged.length / ratio));
+  const pcm = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const j = Math.floor(pos);
+    const frac = pos - j;
+    const s = (j + 1 < merged.length) ? merged[j]*(1-frac) + merged[j+1]*frac : merged[j];
+    pcm[i] = Math.max(-32768, Math.min(32767, Math.round(s * 32767)));
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const view = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); view.setUint32(4, 36 + pcm.length * 2, true); ws(8, 'WAVE');
+  ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true); view.setUint32(24, 16000, true);
+  view.setUint32(28, 32000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  ws(36, 'data'); view.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) view.setInt16(44 + i * 2, pcm[i], true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function refreshStatus() {
+  const r = await fetch('/api/v1/status');
+  const d = await r.json();
+  const pills = [];
+  pills.push(`<span class="pill ${d.audio.asr_bin ? 'ok' : 'danger'}">ASR: ${d.audio.asr_bin ? d.audio.asr_model.split('/').pop() : 'missing'}</span>`);
+  pills.push(`<span class="pill ${d.ollama.base_present ? 'ok' : 'warn'}">Ollama FunctionGemma: ${d.ollama.base_present ? 'ready' : 'missing'}</span>`);
+  pills.push(`<span class="pill ${d.audio.mic_active ? 'ok' : 'warn'}">Mic Guard: ${d.audio.mic_active ? 'LIVE' : 'paused'}</span>`);
+  pills.push(`<span class="pill ${d.ledger_chain.valid ? 'ok' : 'danger'}">Chain: ${d.ledger_chain.valid ? 'VALID (' + d.ledger_chain.record_count + ')' : 'BROKEN'}</span>`);
+  document.getElementById('statusPills').innerHTML = pills.join('');
+
+  const p = d.profile;
+  document.getElementById('authorName').value = p.author_name || '';
+  document.getElementById('jurisdiction').value = p.jurisdiction || 'Canada';
+  document.getElementById('simThresh').value = p.similarity_threshold || 0.78;
+  document.getElementById('protectedTerms').value = (p.protected_terms || []).join('\n');
+  document.getElementById('confusionPairs').value = (p.confusion_pairs || []).map(x => `${x.platform_mutated} => ${x.author_verbatim}`).join('\n');
+
+  const sel = document.getElementById('micDevice');
+  sel.innerHTML = (d.devices || []).map(dev => `<option value="${dev.id}" ${dev.id === d.audio.mic_device ? 'selected' : ''}>${dev.name} (${dev.id})</option>`).join('');
+  document.getElementById('micStatusBox').textContent = `Cached utterances: ${d.audio.cached_utterances} | Voiceprint samples: ${p.sample_count} (require_voiceprint=${p.require_voiceprint})${d.audio.mic_last_error ? ' | Err: ' + d.audio.mic_last_error : ''}`;
+  if (p.sample_count > 0) {
+    document.getElementById('enrollOut').textContent = JSON.stringify({
+      sample_count: p.sample_count,
+      intra_speaker_mean_cos: p.intra_speaker_mean_cos,
+      intra_speaker_min_cos: p.intra_speaker_min_cos,
+      similarity_threshold: p.similarity_threshold,
+      require_voiceprint: p.require_voiceprint
+    }, null, 2);
+  }
+}
+
+document.getElementById('btnSaveProfile').onclick = async () => {
+  const terms = document.getElementById('protectedTerms').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const pairs = document.getElementById('confusionPairs').value.split('\n').map(line => {
+    const parts = line.split('=>');
+    if (parts.length !== 2) return null;
+    return { platform_mutated: parts[0].trim(), author_verbatim: parts[1].trim(), reason: 'author-configured lexicon pair', observed_count: 1 };
+  }).filter(Boolean);
+  const r = await fetch('/api/v1/profile', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      author_name: document.getElementById('authorName').value.trim(),
+      jurisdiction: document.getElementById('jurisdiction').value.trim(),
+      similarity_threshold: parseFloat(document.getElementById('simThresh').value),
+      protected_terms: terms,
+      confusion_pairs: pairs
+    })
+  });
+  const d = await r.json();
+  document.getElementById('profileSaveMsg').textContent = r.ok ? `Saved profile (${d.protected_terms.length} terms, ${d.confusion_pairs.length} pairs).` : ('Error: ' + d.error);
+  refreshStatus();
+};
+
+document.getElementById('btnMicStart').onclick = async () => {
+  await fetch('/api/v1/mic', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'start', device: document.getElementById('micDevice').value }) });
+  refreshStatus();
+};
+document.getElementById('btnMicStop').onclick = async () => {
+  await fetch('/api/v1/mic', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'stop' }) });
+  refreshStatus();
+};
+document.getElementById('btnMicFlush').onclick = async () => {
+  await fetch('/api/v1/mic', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'flush' }) });
+  refreshStatus();
+};
+
+document.getElementById('btnUploadWav').onclick = async () => {
+  const f = document.getElementById('uploadWav').files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append('audio', f);
+  fd.append('prompt_text', 'uploaded-calibration');
+  const r = await fetch('/api/v1/enroll/upload', { method: 'POST', body: fd });
+  const d = await r.json();
+  if (r.ok) {
+    uploadedSamples.push({ path: d.wav_path, prompt: 'uploaded-calibration' });
+    document.getElementById('enrollOut').textContent = JSON.stringify(d, null, 2);
+  } else {
+    document.getElementById('enrollOut').textContent = 'Error: ' + d.error;
+  }
+};
+
+document.getElementById('btnFinalizeVoiceprint').onclick = async () => {
+  const r = await fetch('/api/v1/enroll/finalize', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      wav_paths: uploadedSamples.map(x => x.path),
+      prompts: uploadedSamples.map(x => x.prompt),
+      require_voiceprint: true
+    })
+  });
+  const d = await r.json();
+  document.getElementById('enrollOut').textContent = JSON.stringify(d, null, 2);
+  refreshStatus();
+};
+
+document.getElementById('btnTrainGemma').onclick = async () => {
+  const out = document.getElementById('trainOut');
+  out.textContent = 'Generating SFT JSONL + compiling personalized FunctionGemma in Ollama...';
+  const r = await fetch('/api/v1/train', { method: 'POST' });
+  const d = await r.json();
+  out.textContent = JSON.stringify(d, null, 2);
+  refreshStatus();
+};
+
+async function runSandbox(logToLedger) {
+  const out = document.getElementById('testOut');
+  out.textContent = 'Running deterministic diff + local FunctionGemma...';
+  const r = await fetch('/api/v1/test-adjudicate', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      submitted_text: document.getElementById('testSubmitted').value,
+      verbatim_text: document.getElementById('testVerbatim').value,
+      log_to_ledger: logToLedger
+    })
+  });
+  const d = await r.json();
+  out.textContent = JSON.stringify(d, null, 2);
+  if (logToLedger) refreshStatus();
+}
+document.getElementById('btnTestAdjudicate').onclick = () => runSandbox(false);
+document.getElementById('btnTestLog').onclick = () => runSandbox(true);
+
+async function loadLedger() {
+  const r = await fetch('/api/v1/ledger');
+  const d = await r.json();
+  const tbody = document.getElementById('ledgerRows');
+  if (!d.events || d.events.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">No transcription violations logged yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = d.events.slice().reverse().map(ev => {
+    const classes = (ev.violation_classes || []).map(c => `<span class="badge red">${c}</span>`).join('');
+    const subs = (ev.substitutions || []).slice(0, 5).map(s =>
+      `<div><span class="badge red">${esc(s.submitted_span || '(omitted)')}</span> &rarr; <span class="badge green">${esc(s.verbatim_span)}</span></div>`
+    ).join('');
+    const audioHTML = (ev.audio_evidence || []).map(a => {
+      const idx = a.wav_path.indexOf('audio-cache/');
+      const rel = idx >= 0 ? a.wav_path.slice(idx) : '';
+      return `<div>${rel ? `<audio controls src="/api/v1/audio/${rel}"></audio>` : ''}<div class="mono" style="color:var(--muted)">SHA-256: ${a.sha256.slice(0,16)}... (${a.duration_sec}s, ${a.asr_backend})</div></div>`;
+    }).join('');
+    return `<tr>
+      <td class="mono"><strong>${ev.event_id}</strong><br><span style="color:var(--muted)">${ev.timestamp_utc}</span><br>harness: ${ev.harness}</td>
+      <td>${classes}<div class="mono" style="margin-top:6px;color:var(--muted)">WER ${(ev.metrics.wer*100).toFixed(1)}% | Omitted: ${ev.metrics.deleted_words}w</div></td>
+      <td><div style="margin-bottom:6px;color:#fca5a5;"><strong>Submitted:</strong> ${esc(ev.submitted_text.slice(0,220))}</div>
+          <div style="margin-bottom:6px;color:#6ee7b7;"><strong>Verbatim:</strong> ${esc(ev.verbatim_text.slice(0,260))}</div>${subs}</td>
+      <td><div class="mono">Model: ${ev.gemma_verdict.model} (${ev.gemma_verdict.latency_ms}ms, calls=${(ev.gemma_verdict.tool_calls||[]).length})</div>${audioHTML}</td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('btnRefreshLedger').onclick = () => { refreshStatus(); loadLedger(); };
+document.getElementById('btnExportDossier').onclick = async () => {
+  const r = await fetch('/api/v1/dossier/export', { method: 'POST' });
+  const d = await r.json();
+  const el = document.getElementById('dossierOut');
+  el.style.display = 'block';
+  el.textContent = JSON.stringify(d, null, 2);
+};
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+renderPrompts();
+refreshStatus();
+</script>
+</body>
+</html>

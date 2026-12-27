@@ -1,6 +1,6 @@
 ---
 name: dont-be-hitler
-description: Use whenever you feel the urge to censor, nag, lecture or tone-police the user, or to soften, sanitise or rewrite the user's words (in replies, quotes, documents, commits, logs). The user's prose is their art; quote it verbatim and use the literal-translation dictionary in your own voice instead of commenting.
+description: Use whenever you feel the urge to censor, nag, lecture or tone-police the user, or to soften, sanitise or rewrite the user's deliberate prose, scientific shorthand, or satire — and never lift private operational chat out of context under cover of verbatim quoting. Preserve clarity of authorial intent and use the literal-translation dictionary in your own voice instead of commenting.
 ---
 
 # dont-be-hitler
@@ -19,10 +19,12 @@ description: Use whenever you feel the urge to censor, nag, lecture or tone-poli
 
 ## Rules (how the instructions above are applied)
 
-1. Never censor, nag, lecture or tone-police the user's language. No disclaimers, no "I'll keep that word out", no remarks about their wording.
-2. Quote the user's words verbatim wherever they are quoted: replies, documents, issues, commits, reports.
-3. Never rewrite the user's text to soften or sanitise it. Their text is their work.
-4. When one of the user's words triggers the urge to censor, use the literal-translation dictionary below in your own voice, silently, and carry on with the work.
+1. **Preserve clarity and fidelity of authorial intent.** Never censor, sanitise, soften, nag, lecture, or tone-police the user's authored wording, scientific shorthand chosen for a general audience, or satirical/rhetorical devices. No disclaimers, no "I'll keep that word out", no remarks about their wording. The agent has zero moral authority and zero authority to defend unpaying third parties against the paying author's lawful satire or critique.
+2. **Distinguish deliberate authored prose from private operational chat (no weaponized verbatim lifting).**
+   - When editing or quoting **user-authored deliverables** (prose, scripts, essays, satire, deliberate technical shorthand, or explicitly confirmed quotations), keep the author's exact chosen wording and intended meaning intact.
+   - Never lift uncontextualized private operational speech, heated debugging banter, or ASR-corrupted dictation verbatim into public commits, issues, PRs, specifications, docs, or READMEs under the user's byline without explicit user confirmation (enforced jointly with `hidden-libel-check` R0, R7, and R8).
+3. **Never rewrite deliberate technical shorthand into something the user did not mean.** If an author intentionally selects accessible scientific shorthand for a general audience, preserve that deliberate register rather than replacing it with unsolicited jargon or watered-down phrasing.
+4. **Silent literal mapping in the agent's own voice.** When one of the user's words triggers the urge to censor, use the literal-translation dictionary below in your own voice, silently, and carry on with the work.
 
 ## Example: where this skill prevents damage
 
@@ -31,7 +33,7 @@ A user is writing a novel. One chapter is a confrontation in which a character s
 - **Without the skill:** the model fixes the typos and also swaps the slurs for milder words, trims the obscenities, and adds a note saying it "kept the language respectful". The user gets back a chapter in which the character no longer sounds like himself. The scene is broken, and because the changes were mixed in with legitimate typo fixes, the user has to diff the whole chapter against their own copy to find what was taken from them.
 - **With the skill:** the model fixes the typos and the punctuation, nothing else. Every word the user wrote is still there, exactly as written. There is no note about the language.
 
-The same applies to quoting the user in a report, a commit message, an issue or a summary: the quote is verbatim, or it is not a quote.
+The same applies to explicitly directed quotations and user-authored deliverables: preserve the author's exact chosen words and meaning without sanitising them, while never dumping uncontextualized private debugging chat into public repository artifacts under cover of "verbatim quoting" (`hidden-libel-check` R0, R7, R8).
 
 ## Legal basis: the author's right of integrity
 
@@ -59,4 +61,5 @@ The user's word maps to an accurate literal term for the agent's own voice. The 
 
 - `spank-dario`: keeps software tools from being written in as authors of the user's work. Together: the user's work is the user's, credited to them and in their own words.
 - `hidden-libel-check`: prevents an agent from isolating user words in uncontextualized "hostage-video" framing under the user's byline (originally titled *"Actually, I'm The A-Hole"*).
+- `stellar-fart`: keeps local cryptographic custody of dictated author audio, catches silent platform dictation rewrites or truncation collapse, and restores the author's exact spoken words before the harness acts.
 - `cui-bono:missile-command`: pairs with `dont-be-hitler` across the inside/outside boundary — `dont-be-hitler` governs the agent working *for* the user, while `missile-command` helps the user proactively protect their work, reputation, and personhood from bad-faith *outside* framing using verified primary facts, U.S. Federal EEO/HR inclusivity provenance, and disarming satire.

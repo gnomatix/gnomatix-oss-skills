@@ -1,6 +1,6 @@
 # AWS terms: United States
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - AWS Customer Agreement, version — read 2026-11-04 — https://aws.amazon.com/agreement/ — "Last Updated: October 29, 2026".
 - Same agreement, contracting party — read 2026-11-11 — same URL — "Any country/territory that is not listed in this table above.": "Amazon Web Services, Inc." "If you have not provided AWS with location information to determine your Account Country, your AWS Contracting Party is Amazon Web Services, Inc."

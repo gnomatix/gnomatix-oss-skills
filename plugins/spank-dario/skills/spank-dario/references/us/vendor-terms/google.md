@@ -1,6 +1,6 @@
 # Google terms: United States
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - Google Terms of Service (US version), version and provider — read 2026-11-04 — https://policies.google.com/terms?hl=en&gl=US — "Effective July 30, 2026". Service provider: "Google LLC", "organized under the laws of the State of Delaware, USA, and operating under the laws of the USA".
 - Same terms, governing law — read 2026-11-11 — same URL — "California law will govern these terms and all disputes arising out of or relating to these terms, service-specific additional terms, or any related services, regardless of any conflict of laws rules. These disputes will be resolved exclusively in the federal or state courts of Santa Clara County, California, USA, and you and Google consent to personal jurisdiction in those courts."

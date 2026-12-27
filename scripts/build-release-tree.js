@@ -146,6 +146,66 @@ function pruneGnoxDiscoverySource(sourceText, { allowedPlugins, allowedSkills })
   return out;
 }
 
+function pruneVvComplementsForRelease(vvText, excludedPlugins) {
+  if (!vvText || !excludedPlugins || excludedPlugins.size === 0) return vvText;
+  const eol = vvText.includes('\r\n') ? '\r\n' : '\n';
+  const fmMatch = /^(---\r?\n)([\s\S]*?)(\r?\n---)/.exec(vvText);
+  if (!fmMatch) return vvText;
+
+  const fmLines = fmMatch[2].split(/\r?\n/);
+  const compIdx = fmLines.findIndex((l) => /^complements:\s*(#.*)?$/.test(l));
+  if (compIdx === -1) return vvText;
+
+  let endIdx = compIdx + 1;
+  while (endIdx < fmLines.length && !/^[A-Za-z0-9_-]+:/.test(fmLines[endIdx])) {
+    endIdx += 1;
+  }
+
+  const blockLines = fmLines.slice(compIdx + 1, endIdx);
+  const items = [];
+  let current = null;
+  for (const line of blockLines) {
+    if (/^\s*-\s+[A-Za-z0-9_-]+:/.test(line)) {
+      if (current) items.push(current);
+      current = [line];
+    } else if (current) {
+      current.push(line);
+    }
+  }
+  if (current) items.push(current);
+  if (items.length === 0) return vvText;
+
+  const extractPlugin = (lines) => {
+    for (const l of lines) {
+      const m = /^\s*(?:-\s+)?plugin:\s*(.*)$/.exec(l);
+      if (m) {
+        return m[1].replace(/\s+#.*$/, '').trim().replace(/^['"]|['"]$/g, '');
+      }
+    }
+    return null;
+  };
+
+  let dropped = 0;
+  const kept = [];
+  for (const itemLines of items) {
+    const p = extractPlugin(itemLines);
+    if (p && excludedPlugins.has(p)) {
+      dropped += 1;
+    } else {
+      kept.push(...itemLines);
+    }
+  }
+  if (dropped === 0) return vvText;
+
+  const replacement = kept.length === 0 ? ['complements: []'] : ['complements:', ...kept];
+  const updatedFm = [
+    ...fmLines.slice(0, compIdx),
+    ...replacement,
+    ...fmLines.slice(endIdx),
+  ].join(eol);
+  return fmMatch[1] + updatedFm + fmMatch[3] + vvText.slice(fmMatch[0].length);
+}
+
 function updateReadmeForRelease(readmeText, parentReadmeText, { excludedPlugins, pinnedPlugins, pinnedHasZeroSkills }) {
   let out = String(readmeText || '').replace(/\r\n/g, '\n');
   const parentNorm = parentReadmeText ? String(parentReadmeText).replace(/\r\n/g, '\n') : '';
@@ -385,6 +445,21 @@ function buildReleaseTree(opts) {
         }
         stageText(riPath, JSON.stringify(riObj, null, 2) + '\n');
       } catch { /* ignore */ }
+    }
+
+    // Prune VV.md complements entries that target held-back excluded plugins in the public snapshot
+    if (excludedPlugins.size > 0) {
+      const vvPaths = gitIdx(['ls-files', '-z']).split('\0').filter((fp) => /^plugins\/[^/]+\/(?:skills\/[^/]+\/)?VV\.md$/.test(fp));
+      for (const vvPath of vvPaths) {
+        const ownerPlugin = vvPath.split('/')[1];
+        if (excludedPlugins.has(ownerPlugin) || pinnedPlugins.has(ownerPlugin)) continue;
+        const vvRaw = tryGitIdx(['show', `:${vvPath}`]);
+        if (vvRaw === null) continue;
+        const prunedVv = pruneVvComplementsForRelease(vvRaw, excludedPlugins);
+        if (prunedVv !== vvRaw) {
+          stageText(vvPath, prunedVv);
+        }
+      }
     }
   }
 
@@ -657,5 +732,6 @@ module.exports = {
   versionMatchesPattern,
   evaluatePluginApproval,
   pruneGnoxDiscoverySource,
+  pruneVvComplementsForRelease,
   buildReleaseTree,
 };

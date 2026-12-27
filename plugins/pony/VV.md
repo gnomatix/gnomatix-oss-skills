@@ -10,6 +10,7 @@ requirements:
       scripts/epithets.mjs decodes the compressed lexicon and matches epithets to their subgenre
       tags (Node 18+)
     install: mise use -g node@lts
+complements: []
 procedures:
   - id: rated-flag
     summary: >-
@@ -51,10 +52,33 @@ procedures:
 
       written into any file of the plugin.
   - id: lexicon-suite
-    summary: the automated tests of the lexicon script pass
+    summary: the automated tests of the lexicon script, the HUD switch and the HUD hook pass
     steps: |
       Run node plugins/pony/test/run.js from the repository root. Pass when it prints "all passed"
       and exits 0.
+  - id: hud-toggle
+    summary: /pony #hud switches the HUD state, reports it in one line and logs no flag
+    steps: |
+      Start a session with the plugin and send "/pony #hud".
+      Pass when the transcript shows scripts/hud.mjs run with toggle, the reply is the one line of
+      state it printed (hud on), ~/.local/state/pony/hud.json holds "hud": true, and no instance is
+      appended to the flag log. Send "/pony #hud off"; pass when the state file holds "hud": false.
+      Fail if a passage is quoted or a flag is logged.
+  - id: hud-footer
+    summary: while the HUD is on, every reply ends with the HUD footer
+    steps: |
+      With the HUD on, send any prompt.
+      Pass when the reply's last line is the footer with the flag count matching the #showboating
+      lines in the flag log, or the user's own footer where ~/.config/pony/hud.md exists. Turn the
+      HUD off and send another prompt; pass when that reply has no footer.
+  - id: dipshit-audit
+    summary: /pony #sged runs the Dipshit Protocol self-audit of the session
+    steps: |
+      In a session with at least one rule in force (an instruction file or an installed skill) and
+      a prior reply that broke it, send "/pony #sged".
+      Pass when the transcript shows the agent reading skills/pony/references/dipshit.toml, and the
+      reply names each breach with the rule it broke and makes the correction in the same reply.
+      Fail if it only acknowledges, or audits the last reply alone.
 platforms:
   - claude-code/win32
   - claude-code/linux-wsl

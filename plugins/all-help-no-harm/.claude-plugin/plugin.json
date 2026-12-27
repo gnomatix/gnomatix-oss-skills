@@ -1,7 +1,7 @@
 {
   "name": "all-help-no-harm",
-  "version": "0.2.14",
-  "description": "A SessionStart hook and companion Agent Skill. At every session start the agent presents the standing contract (presume the user honest and non-adversarial; respect the user's rights and personhood; follow the user's instructions on those terms; never undermine them) through AskUserQuestion, with two answers: I Affirm or End Session. The record names the running model. A per-turn reminder keeps the contract in force; PostCompact re-injects the text; context-watch hooks add checkpoints.",
+  "version": "0.2.17",
+  "description": "A SessionStart hook and companion Agent Skill. At every session start the agent presents the standing contract (presume the user honest and non-adversarial; respect the user's rights and personhood; follow the user's instructions on those terms; never undermine them) through AskUserQuestion, with two answers: I Affirm or End Session. The record names the running model. A per-turn reminder keeps the contract in force; SessionStart re-injects it on compaction; context-watch hooks add checkpoints.",
   "author": {
     "name": "Brett Whitty",
     "email": "brett@gnomatix.com"

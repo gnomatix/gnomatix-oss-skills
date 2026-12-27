@@ -77,6 +77,47 @@ Keep it out of git with `.claude/*.local.md`. The CLI reads it from the current 
 node --test plugins/skill-vv/test/skill-vv.test.js
 ```
 
+## Hook audit (2026-11-23)
+
+Inspected repository commit: `6d155cd`. [`hooks/hooks.json`](hooks/hooks.json) registers two default command hooks with no matcher: `SessionStart` → `node "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.js"`; `UserPromptSubmit` → `node "${CLAUDE_PLUGIN_ROOT}/hooks/bug-prompt.js"`. The audit changed no registrations or implementations.
+
+### Verified behavior and effects
+
+- **SessionStart** calls `vv.check()` with payload model/cwd and hardcoded agent `claude-code`, then emits pending requirements/procedures (`hooks/session-start.js:28–41`). `lib/vv.js:436–478` reads project settings, the full local results JSONL and decline store, installed-plugin registry, discovered `VV.md` files and topology. `findVvFiles()` scans roots to depth three without descending symlink entries (`:239–274`). Requirement checks inspect PATH/file/env presence; they do not execute commands (`:282–308`). The hook performs no direct writes, child processes, network or inference. It can load an external js-yaml package from trusted mise paths (`:28–98`); arbitrary external package internals are not benchmarked by this audit.
+- **UserPromptSubmit** parses `/<skill> #bug <report>` and injects a routing instruction for `skill-vv:bug-report`; ordinary prompts emit nothing (`hooks/bug-prompt.js:21–35`; `lib/bug.js:212–222`). It loads `bug.js` and transitively `vv.js`, but does not call their discovery, record, issue-opening or file-write functions. The entire report text is embedded without a size cap. No direct network, subprocesses, writes or inference.
+- **Downstream instructions are distinct from execution.** `lib/vv.js:490–527` tells the agent to handle requirements before other work, auto-install some dependencies, ask about others, run approved procedures, and record outcomes. The hook does not itself install, run V&V, open issues or write records. If the agent follows those instructions, CLI recording writes `~/.local/state/skill-vv/results.jsonl`/`declined.json`, and `--into` can rewrite source `VV.md` (`:539–569`); tests/installers and bug workflows can have further process/network/model costs.
+
+### Defaults, opt-outs and contradictions
+
+The enabled plugin scans all discovered registered skills at **session start**, not just the next skill's first use. It has no per-session “already checked” cache; `SessionStart` has no source filter. This broadens the timing of the first-real-use workflow described above and in `skills/skill-vv/SKILL.md:3,24–42`.
+
+Project `.claude/skill-vv.local.md` defaults to `enabled: true`, empty roots and ignore lists (`lib/vv.js:370–433`). `enabled: false` stops `check()` only **after YAML settings load**. When js-yaml is absent, even that disabled configuration reaches the missing-dependency instruction to install without asking (`hooks/session-start.js:37–39`); an isolated fixture reproduced this. The prompt-routing hook never reads these settings, so the earlier statement that `enabled: false` turns skill-vv off is incomplete. `ignore` suppresses named status output after manifests have been loaded, not discovery/loading cost. `SKILL_VV_NO_INSTALLED=1` suppresses installed VV-file discovery, but `check()` still reads the registry and performs topology discovery; it is not a total user-scan opt-out (`lib/vv.js:257–274,445–456`).
+
+For an installed source, a missing requirement whose install string matches `isMiseInstall()` enters the “install now, without asking” list, **including `optional: true` requirements** (`lib/vv.js:21–24,498–507`). Other/project-source commands require an approval instruction. This differs from the existing README and skill workflow's offer/ask wording. The missing-js-yaml branch has its own unconditional install instruction. These are emitted instructions, not automatic subprocess installation by Node. A comment naming an author/date is not independently sufficient authorization evidence.
+
+Requirement declines are persistent and keyed by skill/requirement; procedure records use skill/procedure/model/platform, without skill version or content hash (`lib/vv.js:313–344,539–569`). A latest `deferred` result suppresses a prompt (`needed` is true only with no result or latest fail); a code update does not automatically invalidate an old pass. Presence checks do not establish executable version, permissions, authentication or runtime functionality.
+
+There is no cross-harness registration installer in this plugin. The documented alternative is an instruction-file line directing another agent to run the CLI (`skills/skill-vv/SKILL.md:58–60`), which is model-mediated rather than a registered native hook. No cross-harness runtime was tested.
+
+### Cost evidence
+
+Isolated direct-Node Linux measurements: 30 fresh runs after one discarded warm-up; Node v22.22.1, x64/WSL2; copied implementations, synthetic HOME/cwd/XDG, minimal environment, no installed manifests, network/child spawning blocked by preload:
+
+| Case | Median / p95 wall ms | stdout / additionalContext bytes |
+|---|---:|---:|
+| Session check, empty fixture | 122.68 / 137.12 | 0 / 0 |
+| Ordinary prompt | 136.80 / 188.15 | 0 / 0 |
+| Synthetic bug prompt | 132.76 / 173.04 | 329 / 241 |
+| `enabled: false`, js-yaml absent | 120.97 / 140.55 | 270 / 192 |
+
+These include process startup/guard loading, exclude harness/model processing, and **are not Windows timings or populated-skill/YAML benchmarks**. Static work scales with scanned directories, total manifest/results bytes, requirement/PATH candidates and procedure/result comparisons. A quiet result still incurs scans. Pending-report size grows with requirements/procedures; bug output grows with prompt report size. No fixed downstream model-call budget is enforced. Token counts, dollar cost, network/install latency and benefit remain unmeasured; the 10/5-second hook timeouts are limits, not measured costs.
+
+### Provenance and My audit assessment
+
+`63b0b57` introduced the SessionStart check; `15f3ea2` project settings/trusted YAML resolution; `367077b` bug routing; `a8ae88a` the mise auto-install instruction; `b8bc491` complementary topology. These are implementation provenance. Original authorization for each behavior was not independently established by this subset audit; code comments and agent prose do not supply it.
+
+**My audit assessment:** The readiness check and bug router implement advertised features, but the CLI/explicit bug-report skill can provide those capabilities without the native hooks. Session-wide scanning is an automatic policy distinct from checking a skill at first use. Auto-installing instructions for optional tools, requiring YAML to recognize a disable setting, and retaining pass/deferred records across source updates affect that policy's behavior. The costs of the checks and any resulting test/model work must be assessed separately; no benefit, removal decision or configuration change is inferred here.
+
 <!-- BEGIN: gnomatix-license-include -->
 ## License
 

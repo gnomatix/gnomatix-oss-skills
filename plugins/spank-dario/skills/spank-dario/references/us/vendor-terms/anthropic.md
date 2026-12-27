@@ -1,6 +1,6 @@
 # Anthropic terms: United States
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 Effective dates shown on the pages, read 2026-11-08: Consumer Terms "Effective Oct 8, 2025"; Commercial Terms "Effective Jun 17, 2025"; Usage Policy "Effective Nov 12, 2026" (a date after the read date; the page served this text on 2026-11-08); Privacy Policy "Effective Sep 10, 2026". The settings reference and the Claude Code data-usage page show no date.
 

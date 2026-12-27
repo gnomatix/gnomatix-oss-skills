@@ -51,7 +51,7 @@ First run `logic-decomposer` on the text: it returns the proposition table (P an
 
 Then take the findings of steps 1 and 2 apart with the other skills, each on the aspect it covers, and record what each returns:
 
-- `informal-logic-check`, in full (Phases 0, 1 and 2) in every case, with each phase's result recorded on the card; in the no-argument case, where the document is the agent's own reply and the defect is the agent's, Phase 0 (its self-audit) runs first. Phase 2 on the text's argument: the conclusion and premises quoted in the text's own words, then each premise tested for acceptability (against the step 2 record), relevance and sufficiency, and the draft findings checked for the fallacies the skill lists (straw man, cherry-picking, equivocation, false dilemma, moving the goalposts). Detector 2 is a false dilemma until the two camps are shown to exhaust the field; detector 3 is a straw man when the restated observation is answered with a position its author did not take.
+- `informal-logic-check`, in full (Phases 0, 1 and 2), on the assistant's analysis. Phase 0 identifies defects in the assistant's findings. Phase 1 exposes the assistant's premises, introduced assumptions, evidence, inference and conclusion. Phase 2 checks and corrects that analysis against the quoted source and step 2 record. Requested analysis of the source argument remains part of this task, with its wording preserved. Each alleged fallacy must be established by the assistant's visible argument and evidence; a detector match alone does not establish it. The assistant must not demand confirmation of the human's premises or manufacture a refutation by substituting its own.
 - `staleness-guard` on every figure: whether it is the current figure or a superseded one, and whether a newer primary source exists.
 - `word-lineage` on each loaded word that does work in the text (*honest*, *voluntary*, *evidence-based*, *stigmatize*, *grievance*): its literal meaning, so the working definition replaces the connotation.
 - `hidden-libel-check` on every sentence of the findings that names a person or an organization, before the card is written: facts with records, no motives.
@@ -128,7 +128,7 @@ Grades (from logic-decomposer): <n> propositions; evidence E0–E6 with the GRAD
 Aspect cards: <paths or ids of the citation-farm-audit network cards and source-provenance cards>
 Decomposition validity: <pass, or the checks that failed and were fixed>
 Deconstruction:
-  informal-logic-check: Phase 0 <result, no-argument case> | Phase 1 <result> | Phase 2 <fallacies found, each with its quote>
+  informal-logic-check: Phase 0 <assistant defect> | Phase 1 <my premises, assumptions, evidence, inference, conclusion> | Phase 2 <correction and evidence>
   staleness-guard: <superseded figures>
   word-lineage: <word = literal meaning>
   hidden-libel-check: <pass, or the sentences changed>

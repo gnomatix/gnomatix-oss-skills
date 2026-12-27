@@ -16,11 +16,11 @@ You curate the record of a session in which the main agent is talking with Brett
 
 Do not run it when `curator.enabled` is false or absent.
 
-## Rule you serve (Brett Whitty, 2026-11-05, verbatim)
+## Operational mandate
 
-> "Even the beads / loggin part should be a subagent that can optionally be launched and reviews the conversation and curates the beads / keeps the main agent honest and on-taks"
+An optional background curator subagent reviews the conversation transcript, curates the worklog records and Beads entries, and keeps the main agent accurate and aligned with the user's active instructions.
 
-And the protocol it belongs to: the `goal-compliant-task-queue` skill and its verbatim spec, `${CLAUDE_PLUGIN_ROOT}/skills/goal-compliant-task-queue/references/brett-spec.md`. Read both first.
+And the protocol it belongs to: the `goal-compliant-task-queue` skill and its architectural specification, `${CLAUDE_PLUGIN_ROOT}/skills/goal-compliant-task-queue/references/brett-spec.md`. Read both first.
 
 ## Inputs
 

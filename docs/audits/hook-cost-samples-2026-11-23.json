@@ -1,0 +1,171 @@
+{
+  "node": "v22.22.1",
+  "platform": "linux",
+  "arch": "x64",
+  "os_release": "6.18.58.1-microsoft-standard-WSL2",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "method": "31 fresh child processes per case; first discarded; synchronous parent wall-clock includes process startup; copied code, synthetic HOME/cwd/XDG, minimal environment; Node preload prohibits network and child spawning; no dotenvx shell wrapper; no actual harness/model calls",
+  "results": [
+    {
+      "name": "ahnh-start",
+      "n": 30,
+      "min_ms": 128.825287,
+      "median_ms": 145.94644549999998,
+      "p95_ms": 197.271974,
+      "max_ms": 201.417898,
+      "stdout_bytes": 13625,
+      "context_bytes": 13389
+    },
+    {
+      "name": "ahnh-compact",
+      "n": 30,
+      "min_ms": 130.235375,
+      "median_ms": 142.944679,
+      "p95_ms": 168.505806,
+      "max_ms": 168.788607,
+      "stdout_bytes": 13474,
+      "context_bytes": 13227
+    },
+    {
+      "name": "ahnh-prompt",
+      "n": 30,
+      "min_ms": 117.921069,
+      "median_ms": 148.9116575,
+      "p95_ms": 185.692712,
+      "max_ms": 231.251632,
+      "stdout_bytes": 325,
+      "context_bytes": 243
+    },
+    {
+      "name": "ahnh-coordinator-no-config",
+      "n": 30,
+      "min_ms": 117.049714,
+      "median_ms": 138.920117,
+      "p95_ms": 214.689778,
+      "max_ms": 263.970338,
+      "stdout_bytes": 2,
+      "context_bytes": 0
+    },
+    {
+      "name": "ahnh-guard-ordinary",
+      "n": 30,
+      "min_ms": 107.597361,
+      "median_ms": 121.9509515,
+      "p95_ms": 148.64557,
+      "max_ms": 149.165488,
+      "stdout_bytes": 82,
+      "context_bytes": 0
+    },
+    {
+      "name": "ahnh-guard-deny",
+      "n": 30,
+      "min_ms": 113.671285,
+      "median_ms": 142.47004950000002,
+      "p95_ms": 196.349179,
+      "max_ms": 206.348079,
+      "stdout_bytes": 1189,
+      "context_bytes": 0
+    },
+    {
+      "name": "ahnh-recorder-noop",
+      "n": 30,
+      "min_ms": 108.228723,
+      "median_ms": 144.014723,
+      "p95_ms": 209.699302,
+      "max_ms": 230.439967,
+      "stdout_bytes": 0,
+      "context_bytes": 0
+    },
+    {
+      "name": "ahnh-recorder-synthetic-other",
+      "n": 30,
+      "min_ms": 110.746935,
+      "median_ms": 125.8469145,
+      "p95_ms": 173.393522,
+      "max_ms": 173.479169,
+      "stdout_bytes": 598,
+      "context_bytes": 509
+    },
+    {
+      "name": "ahnh-indicator",
+      "n": 30,
+      "min_ms": 117.27727,
+      "median_ms": 131.1020855,
+      "p95_ms": 178.064584,
+      "max_ms": 210.064838,
+      "stdout_bytes": 5,
+      "context_bytes": 0
+    },
+    {
+      "name": "gnox-empty",
+      "n": 30,
+      "min_ms": 105.493832,
+      "median_ms": 120.838672,
+      "p95_ms": 184.131057,
+      "max_ms": 302.256062,
+      "stdout_bytes": 4169,
+      "context_bytes": 4010
+    },
+    {
+      "name": "spank-missing",
+      "n": 30,
+      "min_ms": 103.216508,
+      "median_ms": 111.43913900000001,
+      "p95_ms": 147.231724,
+      "max_ms": 162.437376,
+      "stdout_bytes": 233,
+      "context_bytes": 152
+    },
+    {
+      "name": "vv-empty",
+      "n": 30,
+      "min_ms": 112.865187,
+      "median_ms": 122.6839015,
+      "p95_ms": 137.123156,
+      "max_ms": 137.71443,
+      "stdout_bytes": 0,
+      "context_bytes": 0
+    },
+    {
+      "name": "vv-ordinary",
+      "n": 30,
+      "min_ms": 109.599595,
+      "median_ms": 136.7999125,
+      "p95_ms": 188.154694,
+      "max_ms": 193.390853,
+      "stdout_bytes": 0,
+      "context_bytes": 0
+    },
+    {
+      "name": "vv-bug",
+      "n": 30,
+      "min_ms": 105.086875,
+      "median_ms": 132.756575,
+      "p95_ms": 173.03919,
+      "max_ms": 200.594743,
+      "stdout_bytes": 329,
+      "context_bytes": 241
+    },
+    {
+      "name": "spank-5000-bytes",
+      "n": 30,
+      "min_ms": 101.421493,
+      "median_ms": 119.7986765,
+      "p95_ms": 173.671473,
+      "max_ms": 197.356213,
+      "stdout_bytes": 5279,
+      "context_bytes": 5000
+    },
+    {
+      "name": "vv-disable-with-missing-yaml",
+      "n": 30,
+      "min_ms": 108.662261,
+      "median_ms": 120.965198,
+      "p95_ms": 140.546135,
+      "max_ms": 155.790592,
+      "stdout_bytes": 270,
+      "context_bytes": 192
+    }
+  ],
+  "baseline": "6d155cded54806a0fee46e132c48536a04817f46"
+}

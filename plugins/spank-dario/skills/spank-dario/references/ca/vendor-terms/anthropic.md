@@ -1,6 +1,6 @@
 # Anthropic terms: Canada
 
-Every entry names its source and the date it was read. Step 7 of the skill refreshes this file each time the skill runs.
+Every entry names its source and the date it was read. The review under "Keeping the terms current" in SKILL.md refreshes this file.
 
 - Consumer terms, governing law — read 2026-11-04 — https://www.anthropic.com/legal/consumer-terms — California law governs "except to the extent that Canadian federal or provincial law requires otherwise."
 - The clauses themselves are the same documents as `../../us/vendor-terms/anthropic.md`. No Canada-specific version was found on 2026-11-04.

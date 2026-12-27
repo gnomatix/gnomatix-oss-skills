@@ -4,7 +4,7 @@
 
 Brett Whitty's question / task / record protocol, as a tested tool. Each question Brett asks becomes a session task and one working document. The agent works it in the document; Brett ticks and comments there; the agent asks "Have I sufficiently responded to your question?"; and only after his "yes" is a bead created.
 
-Brett's specification, verbatim: [`skills/goal-compliant-task-queue/references/brett-spec.md`](skills/goal-compliant-task-queue/references/brett-spec.md). The design, data flow and requirement traceability: [`docs/system-design.md`](docs/system-design.md).
+Architectural specification (A1–A81): [`skills/goal-compliant-task-queue/references/brett-spec.md`](skills/goal-compliant-task-queue/references/brett-spec.md). The design, data flow and requirement traceability: [`docs/system-design.md`](docs/system-design.md).
 
 ## What you get (Brett)
 
@@ -132,3 +132,21 @@ The tests run the real CLI in a sandbox (own HOME, XDG dirs, cwd and state) with
 ## License
 
 BUSL-1.1, as the other plugins in this marketplace.
+
+## Hook audit (2026-11-23)
+
+**Module registration, not command hooks.** `hooks/hooks.json:1` contains `modules: ["./register.tsx"]`. It does not register prompt/tool/Stop command hooks. The module imports the external `claude-code` mod API, registers /worklog-pane on session.start, reloads data on that event and its own command.run, and handles its own ui.render. It neither polls nor launches the CLI watcher. Host module-loader internals are outside the inspected source. Evidence: `hooks/register.tsx:4-15,34-77`.
+
+**Pane effects and limits.** Loading reads worklog.json and pane-ticks.json, with an mtime check, and updates host atoms. Toggling writes pane-ticks.json directly and updates the host store. That write does not use the CLI enabled/config guard, lock or atomic-rename helper. A stored document tick OR a pane tick determines checked status, so a document-true tick cannot simply be unchecked in the pane. The loader records mtime before successful parsing, which can suppress retry of unchanged malformed data. Evidence: `hooks/register.tsx:34-55,87-95`. Thus the earlier “every write refused” and “each write … under a lock” claims do not cover every plugin path.
+
+**Separate CLI, MCP and watcher paths.** The MCP declaration starts a Node stdio server when the host enables it; tools dispatch the CLI library. Neither module registration nor the MCP declaration automatically launches a curator model. CLI writes include questions, prompt logs, page/payload/capability files, hub state, review merges, bead-body files, archives, events and snapshots. Resolve spawns the configurable Beads executable after an answered state; that child can write outside the plugin state tree, so “writes nowhere else” is too broad for the complete operation. Answer accepts supplied text and state transitions; it does not authenticate a human conversation. Evidence: `.mcp.json:1-8`; `lib/worklog.mjs:227-292,402-469,527-615,640-681,748-779,871-877`.
+
+Explicit `worklog watch` starts two filesystem watchers, debounces per question, appends events and notifies the session through a local socket. It is not a per-turn hook or remote API client. The standalone notification helper sends before the event writer's enabled guard. Publishing Artifact pages and launching an optional curator remain agent/host actions; generated page code uses the host Artifact APIs. Evidence: `lib/watch.mjs:1-45`; `lib/notify.mjs:1-21`; `scripts/worklog-notify`.
+
+**Cost evidence.** Pane startup/command reload performs local stat/read work and retains parsed data; pane rendering uses the host process, not a new Node command per turn. CLI operations can scan all questions/prompts and rewrite complete records. After pull, resolve and archive, dispatch snapshots the whole state tree, excluding snapshots/lock/temp entries, even when the operation changed nothing. Snapshotting reads all included files into buffers, concatenates a tar archive, synchronously compresses it, writes it and prunes to 20 snapshots: CPU/I/O and peak memory scale with total included state bytes. Event append follows the snapshot, despite a contrary ordering comment. Resolve's Beads subprocess has no timeout in this call. Evidence: `lib/worklog.mjs:163-167,820-853,914-975`. Actual latency/RSS, external Beads costs, notification-driven model turns and monetary costs remain unknown; no timeout is treated as cost.
+
+**Default and required feature.** Module loading is required for the pane, not for the core question/document/confirmation workflow or CLI. CLI config defaults enabled; curator defaults disabled. The watcher requires explicit startup. Whole-state snapshots are automatic consequences of the three CLI commands and have no separate feature toggle in that dispatch path. Required-for-implementation does not establish necessary-for-purpose.
+
+**My audit assessment.** The checked-in specification contains quoted material relevant to pane, asynchronous interaction, watchers and local persistence (`skills/goal-compliant-task-queue/references/brett-spec.md:66,73-81,103-109`). Those distinct passages require their own context; they are not blanket justification for every implementation detail. In particular, this audit does not establish necessity for a whole-tree snapshot after every pull/resolve/archive, or an exception to disabled configuration for pane writes. An agent-written design or commit message is not independent authorization.
+
+**Provenance.** `a1b3e8e` introduced the CLI/MCP on 2026-11-06; `e339eba` introduced the pane module; `8e94141` removed polling; `8072dbd46450510f3cb462952ec65b1d231c24fe` added watcher/event/snapshot machinery; `ee80b88` subsequently changed disabled/persistence handling. Static audit only; no module, CLI, watcher, MCP server or benchmark was run.

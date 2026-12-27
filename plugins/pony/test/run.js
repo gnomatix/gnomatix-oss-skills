@@ -161,6 +161,104 @@ function pluginTextFiles(dir) {
     assert.strictEqual(typeof hits[0].index, 'number');
   });
 
+  // HUD switch (scripts/hud.mjs) and HUD hook (hooks/hud.js), run against a scratch XDG tree.
+  const HUD = path.join(ROOT, 'skills', 'pony', 'scripts', 'hud.mjs');
+  const HOOK = path.join(ROOT, 'hooks', 'hud.js');
+  const xdg = fs.mkdtempSync(path.join(os.tmpdir(), 'pony-hud-'));
+  const hudEnv = {
+    ...process.env,
+    XDG_STATE_HOME: path.join(xdg, 'state'),
+    XDG_CONFIG_HOME: path.join(xdg, 'config'),
+  };
+  const hud = (args) => spawnSync(process.execPath, [HUD, ...args], { encoding: 'utf8', env: hudEnv });
+  const hook = (payload) => spawnSync(process.execPath, [HOOK], { encoding: 'utf8', env: hudEnv, input: JSON.stringify(payload) });
+  const stateJson = () => JSON.parse(fs.readFileSync(path.join(xdg, 'state', 'pony', 'hud.json'), 'utf8'));
+
+  check('hud status with no state file prints "hud off"', () => {
+    const r = hud(['status']);
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.strictEqual(r.stdout.trim(), 'hud off');
+  });
+
+  check('the hook prints nothing while the HUD is off', () => {
+    const r = hook({});
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.strictEqual(r.stdout, '');
+  });
+
+  check('hud toggle turns it on, writes the state file, and toggles back off', () => {
+    let r = hud(['toggle']);
+    assert.strictEqual(r.stdout.trim(), 'hud on', r.stderr);
+    assert.strictEqual(stateJson().hud, true);
+    r = hud(['toggle']);
+    assert.strictEqual(r.stdout.trim(), 'hud off', r.stderr);
+    assert.strictEqual(stateJson().hud, false);
+  });
+
+  check('hud on and hud off set the state', () => {
+    assert.strictEqual(hud(['on']).stdout.trim(), 'hud on');
+    assert.strictEqual(hud(['status']).stdout.trim(), 'hud on');
+    assert.strictEqual(hud(['off']).stdout.trim(), 'hud off');
+    assert.strictEqual(hud(['on']).stdout.trim(), 'hud on');
+  });
+
+  check('hud with a bad or missing argument exits 2', () => {
+    assert.strictEqual(hud(['frobnicate']).status, 2);
+    assert.strictEqual(hud([]).status, 2);
+  });
+
+  check('the hook, HUD on, injects the footer with the flag count and the last flag tags', () => {
+    fs.writeFileSync(path.join(xdg, 'state', 'pony', 'log.md'),
+      'flag one #showboating #sb7 #pomp\r\nnot a flag\r\nflag two #showboating #sb-unrated #syco #ego\r\n');
+    const r = hook({ transcript_path: path.join(xdg, 'proj', 'session.jsonl') });
+    assert.strictEqual(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.strictEqual(out.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
+    const ctx = out.hookSpecificOutput.additionalContext;
+    assert.ok(ctx.includes('[pony] flags: 2 | last: #sb-unrated #syco #ego | /pony #hud turns this off'), ctx);
+  });
+
+  check('the hook also counts the project memory log beside the transcript', () => {
+    const mem = path.join(xdg, 'proj', 'memory');
+    fs.mkdirSync(mem, { recursive: true });
+    fs.writeFileSync(path.join(mem, 'feedback_professional-courtesy.md'), 'x #showboating #sb11 #refuse\n');
+    const r = hook({ transcript_path: path.join(xdg, 'proj', 'session.jsonl') });
+    const ctx = JSON.parse(r.stdout).hookSpecificOutput.additionalContext;
+    assert.ok(ctx.includes('flags: 3 | last: #sb11 #refuse'), ctx);
+  });
+
+  check("the hook uses the user's own footer from hud.md when it exists", () => {
+    fs.mkdirSync(path.join(xdg, 'config', 'pony'), { recursive: true });
+    fs.writeFileSync(path.join(xdg, 'config', 'pony', 'hud.md'), '== MY HUD {flags} ==\n');
+    const ctx = JSON.parse(hook({}).stdout).hookSpecificOutput.additionalContext;
+    assert.ok(ctx.includes('== MY HUD {flags} ==') && ctx.includes('Current values: flags 2'), ctx);
+    assert.ok(!ctx.includes('[pony] flags:'), ctx);
+  });
+
+  check('the hook passes through on input that is not JSON', () => {
+    const r = spawnSync(process.execPath, [HOOK], { encoding: 'utf8', env: hudEnv, input: 'not json' });
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('pony HUD is on'));
+  });
+
+  check('hooks.json invokes the hook through node and CLAUDE_PLUGIN_ROOT', () => {
+    const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'hooks', 'hooks.json'), 'utf8'));
+    assert.strictEqual(cfg.hooks.UserPromptSubmit[0].hooks[0].command, 'node "${CLAUDE_PLUGIN_ROOT}/hooks/hud.js"');
+  });
+
+  check('the hook is pure Node: no subprocess module', () => {
+    assert.ok(!/child_process/.test(fs.readFileSync(HOOK, 'utf8')));
+  });
+
+  check('dipshit.toml ships, and is byte-equal to the pony-play copy where that plugin is present', () => {
+    const mine = fs.readFileSync(path.join(ROOT, 'skills', 'pony', 'references', 'dipshit.toml'));
+    assert.ok(mine.includes('Dipshit Protocol'));
+    const theirs = path.join(ROOT, '..', 'pony-play', 'skills', 'sged', 'references', 'dipshit.toml');
+    if (fs.existsSync(theirs)) assert.ok(mine.equals(fs.readFileSync(theirs)), 'the two copies differ');
+  });
+
+  try { fs.rmSync(xdg, { recursive: true, force: true }); } catch (e) { /* scratch dir */ }
+
   console.log(failed ? `${failed} failed` : 'all passed');
   process.exit(failed ? 1 : 0);
 })();

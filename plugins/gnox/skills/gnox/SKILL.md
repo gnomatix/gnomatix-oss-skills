@@ -15,7 +15,7 @@ description: >-
 
 Installing `gnox` provides five session-wide capabilities while leaving every plugin independently usable stand-alone:
 1. **One command prefix (`/gnox:`)** for every plugin, skill, and sub-command in the `gnomatix-oss-skills` marketplace.
-2. **The session-wide GNOMATIX Namespacing Convention**, injected automatically at `SessionStart` and `PostCompact` (via `hooks/session-namespace.js`) and defined here for every cross-agent CLI (`agy`, Codex, Kiro, Cursor, OpenCode).
+2. **The session-wide GNOMATIX Namespacing Convention**, injected automatically at `SessionStart`, which also fires after a compaction (via `hooks/session-namespace.js`) and defined here for every cross-agent CLI (`agy`, Codex, Kiro, Cursor, OpenCode).
 3. **Atomic Git-Flow River Steering ("Be the River, Not the Rock")**, translating the flow stance into observable team Git hygiene: short-lived `feature/*` / `bugfix/*` branches, verified atomic commits, and high-priority direct merge + push to `develop` / `main` without unpushed local worktrees or unauthorized Pull Requests.
 4. **Active Marketplace Topology Discovery** (`hooks/lib/gnox-discovery.js`), surfacing which complementary `gnomatix-oss-skills` plugins and optional local tools (`mise`, `magick`, `bd`, `gws`, `git-crypt`) are present in the current session so dovetailed integrations activate automatically and absent companions degrade cleanly to their standalone paths.
 5. **Mandatory use of every installed GNOX plugin**, injected by the same hook: any installed plugin or skill that applies is invoked before any response or action (section 7).
@@ -117,7 +117,7 @@ Every plugin routed by `gnox` obeys the three-tier marketplace contract:
 ⊨({悟}∪{信}∪{義})
 ```
 
-`gnox` injects this rule at `SessionStart` and `PostCompact` (`hooks/session-namespace.js`), with the names of the plugins installed in the session. It applies to every installed `gnomatix-oss-skills` plugin and skill, under every circumstance in which they apply.
+`gnox` injects this rule at `SessionStart`, including after a compaction (`hooks/session-namespace.js`), with the names of the plugins installed in the session. It applies to every installed `gnomatix-oss-skills` plugin and skill, under every circumstance in which they apply. On Codex, Gemini CLI, Antigravity and Kiro, `node scripts/register-hooks.js --platform codex|gemini-cli|antigravity|kiro --write` registers the same hook at session start, in the format each CLI documents.
 
 1. **Any chance is enough.** If there is even a 1% chance that an installed GNOX plugin or skill applies to what you are doing, you MUST invoke it. You do not have a choice, and you cannot rationalize your way out of it.
 2. **Before anything else.** Invoke every applicable GNOX skill BEFORE any response or action, including clarifying questions, exploring the codebase, and checking files. When several apply, use all of them.
@@ -141,9 +141,8 @@ The three enclosures come from the `satori` symbol tables and are carried untran
 ## BUGS
 
 - The three enclosures in section 7 were selected by the agent from the `satori` symbol tables; the author has not confirmed the selection.
-- The rule reaches a session through the hook only on harnesses that run plugin hooks (`hooks/hooks.json`). On agents that read `SKILL.md` alone it is present only as section 7.
 
 ## TODO
 
 - Put the selection of enclosures in section 7 to the author and replace any he changes, in this file, `hooks/session-namespace.js` and `test/run.js`.
-- Give agents without plugin hooks the same rule at session start: add it to the instruction-file line each agent's install path writes, and test it per agent.
+- Run a live session on Codex, Gemini CLI, Antigravity and Kiro after `node scripts/register-hooks.js --platform <cli> --write`, confirm on each that the rule is in context at session start, and record each result in `VV.md`.

@@ -41,7 +41,7 @@ check('ca activates ca/jurisdiction.md and int/jurisdiction.md with the law file
 r = json(run('bin/jurisdictions.js', ['--country', 'de', '--json']));
 check('de activates eu/law.md', r && r.active.map(a => rel(a.file)).includes('eu/law.md'), JSON.stringify(r));
 
-// 3. A vendor without terms on file is reported as missing.
+// 3. Kiro's vendor, AWS, activates its US terms.
 r = json(run('bin/jurisdictions.js', ['--country', 'us', '--platform', 'kiro', '--json']));
 check('kiro activates the US AWS terms', r && r.active.some(a => rel(a.file) === 'us/vendor-terms/aws.md'), JSON.stringify(r && r.active));
 

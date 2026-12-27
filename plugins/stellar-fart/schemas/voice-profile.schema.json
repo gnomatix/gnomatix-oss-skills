@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gnomatix.com/schemas/stellar-fart/voice-profile.schema.json",
+  "title": "AuthorVoiceProfile",
+  "description": "Enrolled author acoustic voiceprint, protected proper-noun lexicon, confusion pairs, and personalized FunctionGemma model binding.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "profile_id",
+    "author_name",
+    "created_at",
+    "updated_at",
+    "embedding_dim",
+    "centroid",
+    "similarity_threshold",
+    "protected_terms",
+    "confusion_pairs",
+    "gemma_model"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+    "author_name": { "type": "string", "minLength": 1 },
+    "jurisdiction": { "type": "string", "default": "Canada" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "embedding_dim": { "type": "integer", "const": 64 },
+    "centroid": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 64,
+      "maxItems": 64
+    },
+    "intra_speaker_mean_cos": { "type": "number", "minimum": -1, "maximum": 1 },
+    "intra_speaker_min_cos": { "type": "number", "minimum": -1, "maximum": 1 },
+    "similarity_threshold": { "type": "number", "minimum": 0.3, "maximum": 0.99 },
+    "require_voiceprint": { "type": "boolean" },
+    "sample_count": { "type": "integer", "minimum": 0 },
+    "enrollment_samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["wav_path", "sha256", "prompt_text", "duration_sec", "cos_to_centroid"],
+        "additionalProperties": false,
+        "properties": {
+          "wav_path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "prompt_text": { "type": "string" },
+          "duration_sec": { "type": "number", "minimum": 0 },
+          "cos_to_centroid": { "type": "number", "minimum": -1, "maximum": 1 }
+        }
+      }
+    },
+    "protected_terms": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "confusion_pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["platform_mutated", "author_verbatim", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "platform_mutated": { "type": "string", "minLength": 1 },
+          "author_verbatim": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string" },
+          "observed_count": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "gemma_model": { "type": "string", "minLength": 1 },
+    "whisper_model": { "type": "string" }
+  }
+}

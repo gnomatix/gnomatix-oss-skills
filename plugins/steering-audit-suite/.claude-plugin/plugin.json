@@ -1,6 +1,6 @@
 {
   "name": "steering-audit-suite",
-  "version": "0.1.14",
+  "version": "0.1.16",
   "description": "Agent Skills that audit the documents prescribing agent behaviour: audit-rule for always-on rules (CLAUDE.md, steering files, system prompts), audit-skill for invocable skills, audit-workflow for multi-step procedures, audit-collection for a directory of documents, and rule-audit, the standalone single-file form. They run 15 checks, compare with vendor-published exemplars, and report findings for the document's owner without rewriting anything. The main skill classifies and routes a document.",
   "author": {
     "name": "Brett Whitty",

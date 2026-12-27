@@ -11,6 +11,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { isDeepStrictEqual } = require('node:util');
 const { discoverMarketplace } = require('./gnox-discovery');
 
 const STATE_DIR = path.join(os.homedir(), '.local', 'state', 'skill-vv');
@@ -232,8 +233,23 @@ function claudeRegistry() {
   return out;
 }
 
-function claudeInstalledRoots() {
-  return Object.values(claudeRegistry());
+// Keep the target client's sources separate from the registry that authorizes
+// unattended installs. Static directories and cache entries are discovery only.
+function clientSources(agent, env, includeInstalled) {
+  const home = env.HOME || env.USERPROFILE || os.homedir();
+  const enabled = includeInstalled !== false && env.SKILL_VV_NO_INSTALLED !== '1';
+  const dirs = {
+    'claude-code': ['.claude/skills'],
+    'gemini-cli': ['.gemini/skills', '.gemini/extensions', '.agents/skills'],
+    antigravity: ['.gemini/antigravity/skills', '.gemini/config/plugins'],
+    codex: ['.codex/skills', '.agents/skills'],
+    kiro: ['.kiro/skills'],
+  };
+  const registry = enabled && agent === 'claude-code' ? claudeRegistry() : {};
+  const roots = enabled && AGENTS.includes(agent)
+    ? dirs[agent].map(dir => path.join(home, dir)) : [];
+  const cache = enabled && agent === 'codex' ? path.join(home, '.codex', 'plugins', 'cache') : null;
+  return { registry, roots, cache };
 }
 
 // VV.md files at a root or up to `depth` levels below it.
@@ -254,18 +270,42 @@ function findVvFiles(root, depth) {
   return out;
 }
 
-function discover({ roots, env, includeInstalled } = {}) {
+// A disabled Codex plugin remains cached. Read only the enabled flag in
+// Codex's [plugins."name@marketplace"] tables. A cache is never a trust list.
+function disabledCodexPlugins(cache) {
+  const config = readText(path.resolve(cache, '..', '..', 'config.toml')) || '';
+  const disabled = new Set();
+  let plugin;
+  for (const line of config.split(/\r?\n/)) {
+    if (/^\s*\[/.test(line)) {
+      const section = /^\s*\[\s*plugins\s*\.\s*(["'])([^"']+@[^"']+)\1\s*\]\s*(?:#.*)?$/.exec(line);
+      plugin = section && section[2];
+    } else if (plugin && /^\s*enabled\s*=\s*false\s*(?:#.*)?$/.test(line)) {
+      disabled.add(plugin);
+    }
+  }
+  return disabled;
+}
+
+function discover({ roots, env, includeInstalled, agent = 'claude-code', sources } = {}) {
   const e = env || process.env;
-  const useInstalled = includeInstalled !== false && e.SKILL_VV_NO_INSTALLED !== '1';
+  const local = sources || clientSources(agent, e, includeInstalled);
+  const disabled = local.cache && disabledCodexPlugins(local.cache);
   const all = [
-    ...(useInstalled ? claudeInstalledRoots() : []),
+    ...Object.values(local.registry),
+    ...local.roots,
+    ...(local.cache ? [local.cache] : []),
     ...(roots || []),
     ...String(e.SKILL_VV_ROOTS || '').split(path.delimiter).filter(Boolean),
   ];
   const seen = new Set();
   const files = [];
   for (const r of all) {
-    for (const f of findVvFiles(r)) {
+    for (const f of findVvFiles(r, r === local.cache ? 5 : undefined)) {
+      if (r === local.cache) {
+        const parts = path.relative(r, f).split(path.sep);
+        if (parts.length < 4 || disabled.has(parts[1] + '@' + parts[0])) continue;
+      }
       const key = path.resolve(f).toLowerCase();
       if (!seen.has(key)) { seen.add(key); files.push(f); }
     }
@@ -436,30 +476,44 @@ function loadSettings(projectDir) {
 function check({ model, agent, roots, env, projectDir, includeInstalled } = {}) {
   const settings = loadSettings(projectDir);
   const mdl = normalizeModel(model);
-  const platform = platformKey(agent || settings.agent, env);
+  const client = agent || settings.agent || 'claude-code';
+  const platform = platformKey(client, env);
   if (!settings.enabled) return { model: mdl, platform, skills: [], errors: settings.errors, disabled: true };
   const localResults = readJsonl(RESULTS_FILE);
   const declined = readJson(DECLINED_FILE, {});
   const skills = [];
   const errors = settings.errors.slice();
-  const installed = new Set(claudeInstalledRoots().map((r) => path.resolve(r).toLowerCase()));
+  const e = env || process.env;
+  const sources = clientSources(client, e, includeInstalled);
+  const installed = new Set(Object.values(sources.registry).map((r) => path.resolve(r).toLowerCase()));
   const isInstalled = (f) => [...installed].some((r) => path.resolve(f).toLowerCase().startsWith(r + path.sep.toLowerCase()) || path.resolve(f).toLowerCase().startsWith(r + '/'));
   const allRoots = (roots || []).concat(settings.roots);
   const loadedVvs = [];
-  const e = env || process.env;
-  const homeOverride = e.HOME || e.USERPROFILE || os.homedir();
+  // Scan only the selected client's user directories for complementary plugins.
   const topology = discoverMarketplace({
     projectDir: projectDir || null,
     env: e,
-    homeDir: homeOverride,
-    extraRoots: allRoots,
+    includeUser: false,
+    extraRoots: [...sources.roots, ...allRoots],
   });
   const knownPeers = new Set(topology.installedPlugins.concat(topology.installedSkills));
-
-  for (const f of discover({ roots: allRoots, env, includeInstalled })) {
+  for (const [name, dir] of Object.entries(sources.registry)) {
+    if (fs.existsSync(dir)) knownPeers.add(name.split('@')[0]);
+  }
+  const mirrors = new Map();
+  for (const f of discover({ roots: allRoots, env, sources })) {
     try {
       const vv = loadVv(f);
       if (vv) {
+        // Marketplace mirrors can serialize identical YAML differently. Compare
+        // only the same plugin/version/relative path, retaining any differences.
+        if (sources.cache && f.startsWith(sources.cache + path.sep)) {
+          const id = path.relative(sources.cache, f).split(path.sep).slice(1).join('/');
+          const copies = mirrors.get(id) || [];
+          if (copies.some(c => c.body === vv.body && isDeepStrictEqual(c.data, vv.data))) continue;
+          copies.push(vv);
+          mirrors.set(id, copies);
+        }
         knownPeers.add(vv.data.name);
         loadedVvs.push({ file: f, vv });
       }
