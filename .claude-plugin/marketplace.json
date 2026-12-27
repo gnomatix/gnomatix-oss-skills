@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "gnomatix-oss-skills",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "description": "Cross-vendor Agent Skills and plugins from GNOMATIX across Claude Code, OpenAI Codex, Antigravity CLI (agy), GitHub Copilot, VS Code, Cursor, OpenCode, and Kiro.",
   "owner": {
     "name": "Brett Whitty",
@@ -172,7 +172,7 @@
     },
     {
       "name": "stellar-fart",
-      "description": "Local voice-enrolled verbatim ASR (whisper-cli Metal/CUDA/CPU or SSH offload) and personalized FunctionGemma transcription-integrity auditor. Named after stellar wind and Benjamin Franklin's 1781 essay 'Fart Proudly', it preserves local author audio, flags silent platform dictation rewrites, truncations, or redactions, re-injects spoken words automatically via PreInvocation / UserPromptSubmit hooks, and maintains a SHA-256 hash-chained evidentiary ledger with IEEE 2791-2020 BCO provenance.",
+      "description": "Local voice-enrolled verbatim ASR (whisper-cli Metal/CUDA/CPU or SSH offload) and personalized FunctionGemma dictation-integrity auditor. Named after NSA STELLAR WIND (and the 2011 PATRIOT Act renewal) plus Benjamin Franklin's 1781 'Fart Proudly', it keeps local custody of author audio, flags silent platform rewrites or truncations, restores spoken words via hooks, and logs SHA-256 hash-chained evidence with IEEE 2791-2020 BCO provenance.",
       "category": "development",
       "source": "./plugins/stellar-fart"
     }

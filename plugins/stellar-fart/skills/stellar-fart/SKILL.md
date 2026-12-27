@@ -13,7 +13,7 @@ description: >-
 
 ![stellar-fart](../../assets/images/stellar-fart-banner.jpg)
 
-`stellar-fart` — named after stellar wind and Benjamin Franklin's 1781 satirical essay *"Fart Proudly"* (*A Letter to a Royal Academy About Farting*) — ensures that an author's dictated words reach AI coding harnesses intact without unauthorized platform rewriting, truncation collapse, or redaction, and logs cryptographically verifiable evidence backed by local custody of the raw audio.
+`stellar-fart` — named after the NSA's `STELLAR WIND` bulk-surveillance program (and its May 26, 2011 USA PATRIOT Act renewal) plus Benjamin Franklin's 1781 satirical essay *"Fart Proudly"* (*A Letter to a Royal Academy About Farting*) — ensures that an author's dictated words reach AI coding harnesses intact without unauthorized platform rewriting, truncation collapse, or redaction, and logs cryptographically verifiable evidence backed by local custody of the raw audio.
 
 ## Architecture (Schema-First Modular Pipeline)
 

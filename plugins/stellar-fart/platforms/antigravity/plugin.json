@@ -2,7 +2,7 @@
   "name": "stellar-fart",
   "displayName": "Stellar Fart",
   "version": "0.1.0",
-  "description": "Local voice-enrolled verbatim ASR (whisper-cli Metal/CUDA/CPU or SSH offload) and personalized FunctionGemma transcription-integrity auditor. Named in tribute to stellar wind and Benjamin Franklin's 1781 essay 'Fart Proudly', it keeps local audio custody, flags silent platform dictation rewrites or truncations, re-injects spoken words automatically, and maintains a SHA-256 hash-chained ledger with IEEE 2791-2020 BCO provenance.",
+  "description": "Local voice-enrolled verbatim ASR (whisper-cli Metal/CUDA/CPU or SSH offload) and personalized FunctionGemma dictation-integrity auditor. Named after NSA STELLAR WIND (and the 2011 PATRIOT Act renewal) plus Benjamin Franklin's 1781 'Fart Proudly', it keeps local custody of author audio, flags silent platform rewrites or truncations, restores spoken words via hooks, and logs SHA-256 hash-chained evidence with IEEE 2791-2020 BCO provenance.",
   "author": {
     "name": "Brett Whitty",
     "url": "https://gnomatix.com"
