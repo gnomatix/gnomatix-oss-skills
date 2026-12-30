@@ -10,7 +10,12 @@ requirements:
       scripts/epithets.mjs decodes the compressed lexicon and matches epithets to their subgenre
       tags (Node 18+)
     install: mise use -g node@lts
-complements: []
+complements:
+  - plugin: pony-play
+    when_installed: >-
+      /pony #sged and pony-play's /sged run the same protocol from the same dipshit.toml; the
+      mode and role in force count among the active rules the audit checks
+    when_absent: /pony #sged and /pony #hud work alone
 procedures:
   - id: rated-flag
     summary: >-

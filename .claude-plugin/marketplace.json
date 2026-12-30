@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "gnomatix-oss-skills",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "description": "Cross-vendor Agent Skills and plugins from GNOMATIX across Claude Code, OpenAI Codex, Antigravity CLI (agy), GitHub Copilot, VS Code, Cursor, OpenCode, and Kiro.",
   "owner": {
     "name": "Brett Whitty",
@@ -145,6 +145,12 @@
       "description": "An Agent Skill that gives the user a one-token flag, /pony [1-11], for a reply that showboated: explained the user's own systems back to them, pronounced on what their hardware can do, hedged their statements, added compliments or flourishes, or answered a different question to show range. The only argument is a severity from 1 to 11; the burden of proof is on the agent. It quotes the offending passage, names the rule broken, logs the instance, re-answers in one or two plain sentences and stops.",
       "category": "development",
       "source": "./plugins/pony"
+    },
+    {
+      "name": "pony-play",
+      "description": "Agent Skills that put the session into one of the author's user-favored interaction modes (office, coffee, work, grind, maintenance, desk, sge), adopt an organizational role, and trigger the Dipshit Protocol self-audit (sged). The mode and role texts are the author's Gemini CLI-era originals, shipped intact and read fresh on every switch.",
+      "category": "development",
+      "source": "./plugins/pony-play"
     },
     {
       "name": "log-session",

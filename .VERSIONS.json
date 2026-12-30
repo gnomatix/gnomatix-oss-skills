@@ -41,7 +41,7 @@
   },
   "gnox": {
     "version": "0.1.28",
-    "git_hash": "a99a1b2eb6891a676b859cdc6ea50f5644a30490",
+    "git_hash": "032365d5da2f116478dc027a7636488ee916d4f6",
     "path": "plugins/gnox"
   },
   "goal-compliant-task-queue": {
@@ -84,9 +84,14 @@
     "git_hash": "048f78aacf05fe669b29a023ab01960f7db383cd",
     "path": "plugins/open-and-honest-agent"
   },
+  "pony-play": {
+    "version": "0.2.3",
+    "git_hash": "9afd228fd8807e36ea0ce70d832f81bd16334c60",
+    "path": "plugins/pony-play"
+  },
   "pony": {
     "version": "0.2.3",
-    "git_hash": "fb776938163da7b156accaf64d10a2019988b6f1",
+    "git_hash": "c8522593f826f5354f10b9139c55adb4dfb39069",
     "path": "plugins/pony"
   },
   "python-elimination-program": {
@@ -135,7 +140,7 @@
     "path": "plugins/word-lineage"
   },
   "_marketplace": {
-    "version": "0.1.24",
-    "plugins_fingerprint": "3348da383311f0962a119b33e278a4e9a8bfb6184e85202c4735069477458afb"
+    "version": "0.1.25",
+    "plugins_fingerprint": "97ca069ac211d3c1d9a4f9094255ac3494ee727af3b4c8f7cb349a8fab3e4c4a"
   }
 }

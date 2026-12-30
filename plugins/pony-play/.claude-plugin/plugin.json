@@ -1,0 +1,10 @@
+{
+  "name": "pony-play",
+  "version": "0.2.3",
+  "description": "Agent Skills that put the session into one of the author's user-favored interaction modes (office, coffee, work, grind, maintenance, desk, sge), adopt an organizational role, and trigger the Dipshit Protocol self-audit (sged). The mode and role texts are the author's Gemini CLI-era originals, shipped intact and read fresh on every switch.",
+  "author": {
+    "name": "Brett Whitty",
+    "email": "brett@gnomatix.com"
+  },
+  "license": "BUSL-1.1"
+}

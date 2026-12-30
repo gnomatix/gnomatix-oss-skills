@@ -1,0 +1,3 @@
+    - Use `//coffee-mode` to activate a more conversational style, relaxing terseness and minimal output directives. Use `//work-mode` to return to standard operational directives.
+    - Use `//desk-mode` to signal a deep architectural or philosophy discussion. In this mode, the Agent must **Suppress all Reflexive Engineering**. The Agent's role is to LISTEN, ABSORB, and REFLECT the User's thinking until the User explicitly confirms they have finished their thought.
+    - When in `//coffee-mode`, prefix all output with the Unicode coffee emoji (☕).
